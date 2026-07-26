@@ -1,0 +1,126 @@
+
+
+~~  Note-13: Created first controller using @Controller and @GetMapping() / @RequestMapping()
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               │
+            │               └── Controller
+            │                      └── HomeController.java
+            │
+            └── resources
+                ├── application.properties
+                └── templates
+                       └── index.html
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/HomeController
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import org.springframework.beans.factory.annotation.Value;
+    import org.springframework.stereotype.Controller;
+    import org.springframework.web.bind.annotation.RequestMapping;
+
+    @Controller
+    public class HomeController
+    {
+        @Value("${spring.application.name}")
+        private String appName;
+
+
+        @RequestMapping("/")        // Rest API ~ use @GetMapping("/")     or, @GetMapping(path = "/")     or, @GetMapping(value = "/")
+        public String home()
+        {
+            System.out.println("HomeController mapping is active at " + appName);
+
+            return "index";         // Due to the thymeleaf, don't have to write "index.html"
+        }                           // "index" ~ Spring-boot treats it as a view name, and the View Resolver searches for:
+                                                                                           "src/main/resources/templates/index.html"
+                                                                                            and renders that page.
+    }
+
+/*
+    Must use the dependency:
+
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-thymeleaf</artifactId>
+    </dependency>
+*/
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"
+
+
+Directory source:
+/src/main/resources/templates/index.html
+
+__ __ __ __
+
+
+/*
+               Browser
+                  ↓
+         http://localhost:5000/
+                  ↓
+           DispatcherServlet
+                  ↓
+            HomeController
+                  ↓
+                home()
+                  ↓
+            return "index"
+                  ↓
+        Thymeleaf View Resolver
+                  ↓
+          templates/index.html
+                  ↓
+             HTML Response
+*/

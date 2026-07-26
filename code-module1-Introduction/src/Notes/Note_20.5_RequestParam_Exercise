@@ -1,0 +1,80 @@
+
+
+~~  Note-20: Use case or exercise of @RequestParam
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               │
+            │               └── Controller
+            │                      └── BasicController.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/Basic_Controller
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import org.springframework.web.bind.annotation.GetMapping;
+    import org.springframework.web.bind.annotation.RequestParam;
+    import org.springframework.web.bind.annotation.RestController;
+
+    @RestController
+    public class BasicController
+    {
+        @GetMapping("/square")                              // http://localhost:5000/square?n=9
+        public int getSquare(@RequestParam Integer n)
+        {
+            return n * n;                                   // If n = 9, output = 81
+        }
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"

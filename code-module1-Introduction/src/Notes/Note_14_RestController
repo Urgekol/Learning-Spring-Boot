@@ -1,0 +1,84 @@
+
+
+~~  Note-14: Creating a REST API Using @RestController
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               │
+            │               └── Controller
+            │                      └── HomeController.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/HomeController
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import org.springframework.beans.factory.annotation.Value;
+    import org.springframework.web.bind.annotation.RestController;
+    import org.springframework.web.bind.annotation.RequestMapping;
+
+    @RestController
+    public class HomeController
+    {
+        @Value("${spring.application.name}")
+        private String appName;
+
+
+        @RequestMapping("/")        // Rest API ~ use @GetMapping("/")     or, @GetMapping(path = "/")     or, @GetMapping(value = "/")
+        public String welcome()
+        {
+            return "Welcome to " + appName;
+        }
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"

@@ -1,0 +1,411 @@
+
+
+~~  Note-25: Spring Data JPA: Entity, Repository, and Controller
+
+    ☐ Project Structure:
+
+        CodeModule1Introduction
+        │
+        ├── src
+        │   ├── main
+        │   │   ├── java
+        │   │   │   └── com
+        │   │   │       └── urgekol
+        │   │   │           └── code_module1_Introduction
+        │   │   │
+        │   │   │               ├── CodeModule1IntroductionApplication.java
+        │   │   │               │
+        │   │   │               ├── Controller
+        │   │   │               │      └── Employee_Controller.java
+        │   │   │               │
+        │   │   │               ├── Entities
+        │   │   │               │      └── Employee_Entity.java
+        │   │   │               │
+        │   │   │               └── Repository
+        │   │   │                      └── Employee_Repository.java
+        │   │   │
+        │   │   └── resources
+        │   │          └── application.properties
+        │
+        └── pom.xml
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+    ☐ What is @Entity?
+
+    ~~  Think of an Entity as the blueprint of a database table.
+
+        When you create an Entity class, you are telling Spring:
+
+            "This class represents a table in my database."
+
+        For example, if your database contains an "employees" table:
+
+            id | name | email | age
+
+        you create an Employee_Entity class.
+
+        Spring now understands that:
+
+            • The class represents the "employees" table.
+            • Every object (instance) of the class represents one row (record) in the table.
+            • Every field (instance variable) represents one column of the table.
+
+    Simply put,
+
+            Java Class     ←→     Database Table
+            Object         ←→     One Row (Record)
+            Field          ←→     One Column
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Entities/Employee_Entity
+
+code:
+    package com.urgekol.code_module1_Introduction.Entities;
+
+    import jakarta.persistence.*;
+    import lombok.Getter;
+    import lombok.Setter;
+
+    import java.time.LocalDate;
+
+    @Entity
+    @Getter                                                 → Generates getter methods.
+    @Setter                                                 → Generates setter methods.
+    @NoArgsConstructor                                      → Generates a no-argument constructor.
+    @AllArgsConstructor                                     → Generates a constructor with all fields.
+    @Table(name = "employees")
+    public class Employee_Entity
+    {
+        @Id
+        @GeneratedValue(strategy = GenerationType.AUTO)     //.IDENTITY     or,     .SEQUENCE
+        private Integer id;                                 // Primary Key
+
+        private String name;
+        private String email;
+        private Integer age;
+        private LocalDate dateOfJoining;
+        private Boolean isActive;
+    }
+
+
+    ☐ What is @Repository?
+
+    ~~  A Repository is the middleman between your application and the database.
+
+        The Controller should not communicate with the database directly.
+        Whenever the Controller needs to fetch, save, update, or delete data, it asks
+        the Repository to perform those operations.
+
+        For example,
+
+                employee_repository.findAll();
+
+        The Repository receives this request and asks Spring Data JPA to retrieve all
+        employee records from the database.
+
+        Similarly,
+                  employee_repository.save(employee);
+
+        tells Spring Data JPA to store the Employee object in the database.
+
+    Simply put,
+
+             Controller
+                 ↓
+             Repository
+                 ↓
+              Database
+
+__ __ __ __
+
+/*
+    Must use the dependency:
+
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+    </dependency>
+                    ~~ It is mainly used for learning, testing, and developing Spring
+                       Boot applications because it does not require installing a
+                       separate database server like MySQL or PostgreSQL.
+
+
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+    </dependency>
+                    ~~ Instead of manually writing constructors, getters, setters, equals(),
+                       hashCode(), and toString(), you simply add Lombok annotations, and
+                       Lombok generates them automatically.
+
+*/
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Repository/Employee_Repository
+
+code:
+    package com.urgekol.code_module1_Introduction.Repository;
+
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import org.springframework.data.jpa.repository.JpaRepository;
+    import org.springframework.stereotype.Repository;
+
+    @Repository
+    public interface Employee_Repository extends JpaRepository<Employee_Entity,Integer>
+    {
+
+    }
+
+/*
+    ☐ What is JPA?
+
+    ~~  JPA (Java Persistence API) is a set of rules (specifications) that defines how
+        Java objects should be stored in a database and retrieved back from it.
+
+        The database only understands SQL queries.
+        Java applications work with Java objects.
+
+        JPA acts as a bridge between Java objects and the database by defining the
+        standard way they should be mapped to each other.
+
+        Simply put,
+                     Java Objects
+                          ↓
+                         JPA
+                          ↓
+                       Database
+
+
+    ☐ What is Hibernate?
+
+    ~~  Hibernate is the most popular implementation of JPA.
+
+        JPA only defines the rules.
+        Hibernate actually performs the work.
+
+        For example,
+
+                | employee_repository.findAll();
+
+        Hibernate automatically generates SQL similar to:
+
+                | SELECT * FROM employees;
+
+        Likewise,
+
+                | employee_repository.save(employee);
+
+        automatically generates an INSERT or UPDATE query depending on whether the
+        record already exists.
+
+    Simply put,
+
+                   JPA
+                    ↓
+              Defines Rules
+
+                Hibernate
+                    ↓
+          Implements Those Rules
+          and Executes SQL Queries
+
+
+    ☐ What is JpaRepository?
+
+    ~~  JpaRepository is a ready-made interface provided by Spring Data JPA.
+
+        Instead of writing SQL queries yourself, it already provides commonly used
+        database operations.
+                            By extending JpaRepository, Spring automatically creates
+                            the implementation at runtime.
+
+        Some commonly used methods are:
+                                    • save()
+                                    • findById()
+                                    • findAll()
+                                    • deleteById()
+                                    • existsById()
+                                    • count()
+
+        For example,
+
+            | employee_repository.findAll();
+
+                ↳ retrieves all employee records.
+
+            | employee_repository.findById(id);
+
+                ↳ retrieves an employee by its ID.
+
+            | employee_repository.save(employee);
+
+                ↳ inserts a new employee or updates an existing one.
+
+            | employee_repository.deleteById(id);
+
+                ↳ deletes an employee from the database.
+
+    Simply put,
+
+              JpaRepository
+                    ↓
+          Ready-made CRUD Methods
+                    ↓
+             Spring Data JPA
+                    ↓
+                 Database
+*/
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
+    import org.springframework.web.bind.annotation.*;
+
+    import java.util.List;
+
+    @RestController
+    @RequestMapping("/employees")
+    public class Employee_Controller
+    {
+        private final Employee_Repository employee_repository;
+
+        public Employee_Controller(Employee_Repository employee_repository)
+        {
+            this.employee_repository = employee_repository;
+        }
+
+
+        @GetMapping("/{employeeId}")
+        public Employee_Entity getEmployeeById(@PathVariable(name="employeeId") Integer id)
+        {
+            return employee_repository.findById(id).orElse(null);
+        }
+
+
+        @GetMapping
+        public List<Employee_Entity> getEmployees()
+        {
+            return employee_repository.findAll();
+        }
+
+
+        @PostMapping
+        public Employee_Entity createEmployee(@RequestBody Employee_Entity inputEmployee)
+        {
+            return employee_repository.save(inputEmployee);
+        }
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"
+
+
+/*
+    POST http://localhost:5000/employees -> Body (raw)
+                ↓
+    {
+        "id": 1,
+        "name": "Argha",
+        "email": null,
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": null
+    }
+
+    and,
+
+    {
+        "id": 2,
+        "name": "Dip",
+        "email": null,
+        "age": 20,
+        "dateOfJoining": "2024-03-24",
+        "isActive": null
+    }
+
+
+    GET http://localhost:5000/employees
+                ↓
+    [
+        {
+            "id": 1,
+            "name": "Argha",
+            "email": null,
+            "age": 24,
+            "dateOfJoining": "2024-03-24",
+            "isActive": null
+        },
+        {
+            "id": 2,
+            "name": "Dip",
+            "email": null,
+            "age": 20,
+            "dateOfJoining": "2024-03-24",
+            "isActive": null
+        }
+    ]
+
+
+    Complete Flow:
+
+          Client (Postman / Browser)
+                      ↓
+                GET /employees
+                      ↓
+              Employee_Controller
+                      ↓
+        employee_repository.findAll()
+                      ↓
+                JpaRepository
+                      ↓
+                  Hibernate
+                      ↓
+          Database (employees table)
+                      ↓
+            List<Employee_Entity>
+                      ↓
+           Jackson (JSON Converter)         ~~ is a highly efficient, multi-purpose data-processing library for Java,
+                      ↓                        most famously used as a JSON converter to serialize Java objects into JSON
+           JSON Response in Postman
+*/

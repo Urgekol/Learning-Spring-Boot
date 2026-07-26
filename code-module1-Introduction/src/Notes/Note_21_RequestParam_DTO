@@ -1,0 +1,186 @@
+
+
+~~  Note-21: Using @RequestParam with DTO Example
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               │
+            │               ├── DTO
+            │               │      └── EmployeeDTO.java
+            │               │
+            │               └── Controller
+            │                      └── Employee_Controller.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+
+code:
+    package com.urgekol.code_module1_Introduction.DTO;
+
+    import java.time.LocalDate;
+
+    public class EmployeeDTO
+    {
+        private Integer id;
+        private String name;
+        private Double salary;
+        private Integer age;
+        private LocalDate dateOfJoining;
+        private Boolean isWorking;
+        public EmployeeDTO()
+        {
+            // default Constructor
+        }
+        public EmployeeDTO(Integer id, String name, Double salary,
+                           Integer age, LocalDate dateOfJoining,
+                           Boolean isWorking)
+        {
+            this.dateOfJoining = dateOfJoining;
+            this.id = id;
+            this.name = name;
+            this.salary = salary;
+            this.age = age;
+            this.isWorking = isWorking;
+        }
+
+        public Integer getId()
+        {
+            return id;
+        }
+
+        public String getName()
+        {
+            return name;
+        }
+
+        public Double getSalary()
+        {
+            return salary;
+        }
+
+        public Integer getAge()
+        {
+            return age;
+        }
+
+        public LocalDate getDateOfJoining()
+        {
+            return dateOfJoining;
+        }
+
+        public Boolean getIsWorking()
+        {
+            return isWorking;
+        }
+    }
+
+/*
+    ☐ Why use wrapper classes here?
+
+       • Primitive❌	     Wrapper✅	        Reason
+       • int	             Integer	        Can store null if ID is unknown or optional.
+       • double	             Double	            Can store null if salary is unavailable.
+       • int	             Integer	        Can store null if age is not provided.
+       • boolean	         Boolean	        Can store null if working status is unknown.
+*/
+
+__ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import org.springframework.web.bind.annotation.GetMapping;
+    import org.springframework.web.bind.annotation.RequestParam;
+    import org.springframework.web.bind.annotation.RestController;
+
+    import java.time.LocalDate;
+
+    @RestController
+    public class Employee_Controller
+    {
+        @GetMapping("/employees")
+        public EmployeeDTO getEmployee(@RequestParam Integer employeeId)        // http://localhost:5000/employees?employeeId=1
+        {
+            return new EmployeeDTO(
+                    employeeId,
+                    "Argha",
+                    25000.0,
+                    24,
+                    LocalDate.of(2024, 3, 24),
+                    true
+            );
+        }   // returns a JSON file as a JSON Object
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"
+
+
+/*
+    Output:
+
+    GET /employees?employeeId=1
+
+                ↓
+    {
+      "id": 1,
+      "name": "Argha",
+      "salary": 25000.0,
+      "age": 24,
+      "dateOfJoining": "2024-03-24",
+      "isWorking": true
+    }
+*/

@@ -1,0 +1,159 @@
+
+
+~~  Note-18: What is @PathVariable?
+
+    ☐ Definition:
+
+    ~~ @PathVariable is used to extract a value from the URL path and bind it to
+       a method parameter.
+
+    __ __ __ __
+
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               │
+            │               └── Controller
+            │                      └── Basic_Controller.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/Basic_Controller
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import org.springframework.web.bind.annotation.GetMapping;
+    import org.springframework.web.bind.annotation.PathVariable;
+    import org.springframework.web.bind.annotation.RestController;
+
+    @RestController
+    public class Basic_Controller
+    {
+        @GetMapping("/student/{studentId}")                             // http://localhost:5000/student/2
+        public String getStudent(@PathVariable Integer studentId)       // or, (@PathVariable("studentId") Integer studentId)
+        {
+            return "Student ID = " + studentId;                         // Student ID = 2
+        }
+    }
+
+
+/*
+    The purpose of `@PathVariable` is to "capture dynamic values from the URL" and use them inside your Java method.
+
+    Without `@PathVariable`, your URL is fixed.
+
+    Example:
+
+        @GetMapping("/hello")
+        public String hello()
+        {
+            return "Hello";
+        }
+
+    You can only access: "http://localhost:5000/hello"
+
+    Nothing can change in the URL.
+
+    __ __ __ __
+
+
+    ☐ Why do we need `@PathVariable`?
+
+    ~~  Suppose you have 1,000 students.
+
+        Without `@PathVariable`, you would have to write something ridiculous like:
+
+            @GetMapping("/student1")
+
+            @GetMapping("/student2")
+
+            @GetMapping("/student3")
+
+            ...
+
+            @GetMapping("/student1000")
+
+        This is obviously impossible.
+
+        Instead, Spring lets you make part of the URL dynamic.
+
+            @GetMapping("/student/{studentId}")
+            public String getStudent(@PathVariable Integer studentId)
+            {
+                return "Student ID = " + studentId;
+            }
+
+        Now the same method works for every student.
+
+            /student/1
+            /student/2
+            /student/3
+            ...
+            /student/1000
+
+        Spring automatically extracts the value.
+*/
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"
+
+
+/*
+      Request: GET "/student/2"
+                  ↓
+  Spring extracts: studentId = "2"
+                  ↓
+    Automatically converts it to:
+
+        Integer studentId = 2
+                  ↓
+        Calls: getStudent(2)
+*/

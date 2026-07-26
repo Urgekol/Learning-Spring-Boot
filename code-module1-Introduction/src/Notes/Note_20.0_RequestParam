@@ -1,0 +1,139 @@
+
+
+~~  Note-20: What is @RequestParam?
+
+    ☐ Definition:
+
+    ~~  @RequestParam is used to extract a value from the query parameter
+        (the part after '?' in the URL) and bind it to a method parameter.
+
+        It is commonly used for searching, filtering, sorting, pagination,
+        and passing optional values in a request.
+
+    __ __ __ __
+
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               │
+            │               └── Controller
+            │                      └── Basic_Controller.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/Basic_Controller
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import org.springframework.web.bind.annotation.GetMapping;
+    import org.springframework.web.bind.annotation.RequestParam;
+    import org.springframework.web.bind.annotation.RestController;
+
+    @RestController
+    public class Basic_Controller
+    {
+        @GetMapping("/student")                                         // http://localhost:5000/student?studentId=2
+        public String getStudent(@RequestParam Integer studentId)       // or, (@RequestParam("studentId") Integer studentId)
+        {
+            return "Student ID = " + studentId;                         // Student ID = 2
+        }
+    }
+
+
+/*
+    ☐ Why do we need @RequestParam?
+
+    ~~  Suppose you want to search employees by their name.
+
+        Without @RequestParam, you would need different methods such as:
+
+            @GetMapping("/employeesByArgha")
+
+            @GetMapping("/employeesByRahul")
+
+            @GetMapping("/employeesByAmit")
+
+            ...
+
+        This is not practical.
+
+        Instead, Spring lets you pass values as query parameters.
+
+            @GetMapping("/student")
+            public String getStudent(@RequestParam Integer studentId)
+            {
+                return "Student ID = " + studentId;
+            }
+
+        Now the same endpoint works for every student.
+
+            /student?studentId=1
+            /student?studentId=2
+            /student?studentId=3
+
+        Spring automatically extracts the value from the query parameter.
+*/
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"
+
+
+/*
+  Request: GET "/student?studentId=2"
+                   ↓
+   Spring extracts: studentId = "2"
+                   ↓
+     Automatically converts it to:
+
+         Integer studentId = 2
+                   ↓
+         Calls: getStudent(2)
+*/
