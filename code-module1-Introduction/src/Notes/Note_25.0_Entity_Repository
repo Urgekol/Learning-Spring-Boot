@@ -12,7 +12,7 @@
         │   │   │   └── com
         │   │   │       └── urgekol
         │   │   │           └── code_module1_Introduction
-        │   │   │
+        │   │   │               │
         │   │   │               ├── CodeModule1IntroductionApplication.java
         │   │   │               │
         │   │   │               ├── Controller
@@ -84,6 +84,8 @@ code:
             Object         ←→     One Row (Record)
             Field          ←→     One Column
 
+    __ __ __ __
+
 Directory source:
 /src/main/java/com.urgekol.code_module1_Introduction/Entities/Employee_Entity
 
@@ -145,6 +147,7 @@ code:
               Database
 
 __ __ __ __
+
 
 /*
     Must use the dependency:
@@ -236,7 +239,7 @@ code:
                 Hibernate
                     ↓
           Implements Those Rules
-          and Executes SQL Queries
+         and Executes SQL Queries
 
 
     ☐ What is JpaRepository?
@@ -259,20 +262,16 @@ code:
         For example,
 
             | employee_repository.findAll();
-
-                ↳ retrieves all employee records.
+                    ↳ retrieves all employee records.
 
             | employee_repository.findById(id);
-
-                ↳ retrieves an employee by its ID.
+                    ↳ retrieves an employee by its ID.
 
             | employee_repository.save(employee);
-
-                ↳ inserts a new employee or updates an existing one.
+                    ↳ inserts a new employee or updates an existing one.
 
             | employee_repository.deleteById(id);
-
-                ↳ deletes an employee from the database.
+                    ↳ deletes an employee from the database.
 
     Simply put,
 
@@ -314,13 +313,22 @@ code:
         public Employee_Entity getEmployeeById(@PathVariable(name="employeeId") Integer id)
         {
             return employee_repository.findById(id).orElse(null);
+            /*
+                SELECT *
+                FROM employees
+                WHERE id = 3;
+            */
         }
 
 
-        @GetMapping
+        @GetMapping                                     // Same as --> GET /employees
         public List<Employee_Entity> getEmployees()
         {
             return employee_repository.findAll();
+            /*
+                SELECT *
+                FROM employees;
+            */
         }
 
 

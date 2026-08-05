@@ -1,5 +1,3 @@
-
-
 ~~  Note-24: Demonstration of GET, POST, and PUT Mappings
 
     ☐ Project Structure:
@@ -38,13 +36,13 @@
 
     __ __ __ __
 
+
 Directory source:
 /src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -77,24 +75,29 @@ code:
     {
         private Integer id;
         private String name;
-        private Double salary;
+        private String email;
         private Integer age;
         private LocalDate dateOfJoining;
-        private Boolean isWorking;
+        private Boolean isActive;
+
         public EmployeeDTO()
         {
-            // default Constructor
+            // Default Constructor
         }
-        public EmployeeDTO(Integer id, String name, Double salary,
-                           Integer age, LocalDate dateOfJoining,
-                           Boolean isWorking)
+
+        public EmployeeDTO(Integer id,
+                           String name,
+                           String email,
+                           Integer age,
+                           LocalDate dateOfJoining,
+                           Boolean isActive)
         {
-            this.dateOfJoining = dateOfJoining;
             this.id = id;
             this.name = name;
-            this.salary = salary;
+            this.email = email;
             this.age = age;
-            this.isWorking = isWorking;
+            this.dateOfJoining = dateOfJoining;
+            this.isActive = isActive;
         }
 
         public Integer getId()
@@ -102,14 +105,29 @@ code:
             return id;
         }
 
+        public void setId(Integer id)
+        {
+            this.id = id;
+        }
+
         public String getName()
         {
             return name;
         }
 
-        public Double getSalary()
+        public void setName(String name)
         {
-            return salary;
+            this.name = name;
+        }
+
+        public String getEmail()
+        {
+            return email;
+        }
+
+        public void setEmail(String email)
+        {
+            this.email = email;
         }
 
         public Integer getAge()
@@ -117,14 +135,29 @@ code:
             return age;
         }
 
+        public void setAge(Integer age)
+        {
+            this.age = age;
+        }
+
         public LocalDate getDateOfJoining()
         {
             return dateOfJoining;
         }
 
-        public Boolean getIsWorking()
+        public void setDateOfJoining(LocalDate dateOfJoining)
         {
-            return isWorking;
+            this.dateOfJoining = dateOfJoining;
+        }
+
+        public Boolean getIsActive()
+        {
+            return isActive;
+        }
+
+        public void setIsActive(Boolean isActive)
+        {
+            this.isActive = isActive;
         }
     }
 
@@ -151,7 +184,7 @@ code:
             return new EmployeeDTO(
                     employeeId,
                     "Argha",
-                    25000.0,
+                    "argha@gmail.com",
                     24,
                     LocalDate.of(2024, 3, 24),
                     true
@@ -187,21 +220,29 @@ code:
 
         // 5. @PutMapping
         @PutMapping("/{employeeId}")
-        public EmployeeDTO updateEmployee(@PathVariable Integer employeeId,
-                                          @RequestBody EmployeeDTO employee)
+        public EmployeeDTO updateEmployee(
+                @PathVariable Integer employeeId,
+                @RequestBody EmployeeDTO employee)
         {
             return new EmployeeDTO(
                     employeeId,
                     employee.getName(),
-                    employee.getSalary(),
+                    employee.getEmail(),
                     employee.getAge(),
                     employee.getDateOfJoining(),
-                    employee.getIsWorking()
+                    employee.getIsActive()
             );
         }
     }
 
-__ __ __ __
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # The default port is 8080 if server.port is not specified.
 
 
 /*
@@ -210,77 +251,91 @@ __ __ __ __
     {
         "id": 11,
         "name": "Argha",
-        "salary": 25000.0,
+        "email": "argha@gmail.com",
         "age": 24,
         "dateOfJoining": "2024-03-24",
-        "isWorking": true
+        "isActive": true
     }
 
 
     or,
 
-                   GET /employees?name=Argha&age=24
-                                   ↓
-                      Name is: Argha, Age is: 24
+               GET /employees?name=Argha&age=24
+                               ↓
+                  Name is: Argha, Age is: 24
 
 
     or,
 
-                       GET /employees?name=Argha
-                                   ↓
-                       Name is: Argha, Age is: 18             // defaultValue = "18"
+                GET /employees?name=Argha
+                               ↓
+                  Name is: Argha, Age is: 18
+                  // defaultValue = "18"
 
 
     or,
 
-           GET /employees/getNameAge?name=Argha&inputAge=24
-                                   ↓
-                       Name is: Argha, Age is: 24
+       GET /employees/getNameAge?name=Argha&inputAge=24
+                               ↓
+                  Name is: Argha, Age is: 24
 
 
     or,
 
-        GET http://localhost:5000/employees/getNameAge?name=Argha
-                                   ↓
-                      Name is: Argha, Age is: null            // required = false
+            GET /employees/getNameAge?name=Argha
+                               ↓
+                  Name is: Argha, Age is: null
+                  // required = false
 
 
     or,
-        POST http://localhost:5000/employees -> Body (raw)
-                        ↓
-        (JSON input)
-        {
-            "id": 1,
-            "name": "Argha",
-            "salary": 25000.0,
-            "age": 24,
-            "dateOfJoining": "2024-03-24",
-            "isWorking": true
-        }
-                        ↓
-        response will be the same JSON data
+
+       POST http://localhost:5000/employees
+                           ↓
+                       Body (raw)
+
+    {
+        "id": 1,
+        "name": "Argha",
+        "email": "argha@gmail.com",
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": true
+    }
+                           ↓
+    Response
+    {
+        "id": 1,
+        "name": "Argha",
+        "email": "argha@gmail.com",
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": true
+    }
 
 
     or,
-        PUT http://localhost:5000/employees/10 -> Body (raw)
-                        ↓
-        (JSON input)
-        {
-            "id": 1,
-            "name": "Argha",
-            "salary": 25000.0,
-            "age": 24,
-            "dateOfJoining": "2024-03-24",
-            "isWorking": true
-        }
-                        ↓
-        (Response)
-        {
-            "id": 10,
-            "name": "Argha",
-            "salary": 50000.0,
-            "age": 25,
-            "dateOfJoining": "2025-01-01",
-            "isWorking": true
-        }
+
+       PUT http://localhost:5000/employees/10
+                           ↓
+                  Body (raw)
+
+    {
+        "id": 1,
+        "name": "Argha",
+        "email": "argha@gmail.com",
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": true
+    }
+                           ↓
+    Response
+    {
+        "id": 10,
+        "name": "Argha",
+        "email": "argha@gmail.com",
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": true
+    }
 */

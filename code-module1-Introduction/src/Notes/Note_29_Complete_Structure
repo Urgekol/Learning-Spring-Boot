@@ -1,0 +1,667 @@
+
+
+~~  Note-29: Complete Structure using DTO, Entity, Service, Repository, and Controller
+
+    ☐ Project Structure:
+
+        CodeModule1Introduction
+        │
+        ├── src
+        │   ├── main
+        │   │   ├── java
+        │   │   │   └── com
+        │   │   │       └── urgekol
+        │   │   │           └── code_module1_Introduction
+        │   │   │               │
+        │   │   │               ├── CodeModule1IntroductionApplication.java
+        │   │   │               │
+        │   │   │               ├── Controller
+        │   │   │               │      └── Employee_Controller.java
+        │   │   │               │
+        │   │   │               ├── DTO
+        │   │   │               │      └── EmployeeDTO.java
+        │   │   │               │
+        │   │   │               ├── Services
+        │   │   │               │      └── Employee_Service.java
+        │   │   │               │
+        │   │   │               ├── Entities
+        │   │   │               │      └── Employee_Entity.java
+        │   │   │               │
+        │   │   │               └── Repository
+        │   │   │                      └── Employee_Repository.java
+        │   │   │
+        │   │   └── resources
+        │   │          └── application.properties
+        │
+        └── pom.xml
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+
+        }
+    }
+
+
+    ☐ What is @Entity?
+
+    ~~ Think of an Entity as the blueprint of a database table.
+
+       When you create an Entity class, you are telling Spring:
+
+            "This class represents a table in my database."
+
+       For example, if your database contains an "employees" table:
+
+            id | name | email | age
+
+       you create an Employee_Entity class.
+
+       Spring now understands that:
+
+            • The class represents the "employees" table.
+            • Every object (instance) of the class represents one row (record) in the table.
+            • Every field (instance variable) represents one column of the table.
+
+    Simply put,
+
+            Java Class      ←→     Database Table
+            Object          ←→     One Row (Record)
+            Field           ←→     One Column
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Entities/Employee_Entity
+
+code:
+    package com.urgekol.code_module1_Introduction.Entities;
+
+    import jakarta.persistence.*;
+    import lombok.*;
+
+    import java.time.LocalDate;
+
+    @Entity
+    @Getter                                                 // Generates getter methods.
+    @Setter                                                 // Generates setter methods.
+    @NoArgsConstructor                                      // Generates a no-argument constructor.
+    @AllArgsConstructor                                     // Generates a constructor with all fields.
+    @Table(name = "employees")
+    public class Employee_Entity
+    {
+        @Id
+        @GeneratedValue(strategy = GenerationType.AUTO)     // or GenerationType.IDENTITY / SEQUENCE
+        private Integer id;                                 // Primary Key
+
+        private String name;
+        private String email;
+        private Integer age;
+        private LocalDate dateOfJoining;
+        private Boolean isActive;
+    }
+
+
+    ☐ What is DTO?
+
+    ~~  DTO stands for Data Transfer Object.
+
+        A DTO is an object used to transfer data
+        between the Client and the Server.
+
+        Unlike an Entity,
+
+            • It is NOT mapped to a database table.
+            • It is NOT used by the Repository.
+            • It only carries the data that should be
+              sent to or received from the Client.
+
+        In this project,
+
+            Employee_Entity ->    id
+                                 name
+                                email
+                                 age
+                            dateOfJoining
+                              isActive
+
+                                  ↓
+
+            EmployeeDTO ->       name
+                                email
+                                 age
+
+        Notice that the DTO contains fewer fields.
+
+        The Client does not always need every column stored in the database.
+        Therefore, the Service converts an Entity into a DTO before returning the response.
+
+    Simply put,
+
+                 Client
+                   ↕
+              EmployeeDTO
+
+              EmployeeDTO
+                   ↕
+            Employee_Entity
+
+            Employee_Entity
+                   ↕
+                Database
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+
+code:
+    package com.urgekol.code_module1_Introduction.DTO;
+
+    public class EmployeeDTO
+    {
+        private String name;
+        private String email;
+        private Integer age;
+
+        public EmployeeDTO()
+        {
+
+        }
+
+        public EmployeeDTO(String name, String email, Integer age)
+        {
+            this.name = name;
+            this.email = email;
+            this.age = age;
+        }
+
+        public String getName()
+        {
+            return name;
+        }
+
+        public void setName(String name)
+        {
+            this.name = name;
+        }
+
+        public String getEmail()
+        {
+            return email;
+        }
+
+        public void setEmail(String email)
+        {
+            this.email = email;
+        }
+
+        public Integer getAge()
+        {
+            return age;
+        }
+
+        public void setAge(Integer age)
+        {
+            this.age = age;
+        }
+    }
+
+
+    ☐ What is @Repository?
+
+    ~~  A Repository is the middleman between your application and the database.
+
+        The Service should never communicate with the database directly.
+        Whenever the Service needs to fetch, save, update, or delete data,
+        it asks the Repository to perform those operations.
+
+        For example,
+
+                employee_repository.findAll();
+
+        The Repository receives this request and asks Spring Data JPA
+        to retrieve all employee records from the database.
+
+        Similarly,
+
+                employee_repository.save(employee);
+
+       tells Spring Data JPA to store the Employee object in the database.
+
+    Simply put,
+
+             Service
+                ↓
+            Repository
+                ↓
+             Database
+
+
+    ☐ What is @Service?
+
+    ~~  A Service contains the business logic of the application.
+
+        Instead of writing business logic inside the Controller,
+        the Controller delegates the work to the Service.
+
+        The Service communicates with the Repository,
+        and the Repository communicates with the database.
+
+        The Service is also responsible for converting
+
+            Entity  → DTO
+
+        before sending data back to the Controller.
+
+        Likewise, when creating a new employee,
+
+            DTO → Entity
+
+        before saving it into the database.
+
+        This keeps the Controller clean, improves code organization, makes the
+        application easier to test, and allows the same business logic to be
+        reused by multiple Controllers, scheduled jobs, APIs, or other services.
+
+    Simply put,
+
+            Controller
+                ↓
+             Service
+                ↓
+            Repository
+                ↓
+             Database
+
+    __ __ __ __
+
+
+/*
+    Must use the dependency:
+
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+    </dependency>
+
+                ~~ It is mainly used for learning, testing,
+                   and developing Spring Boot applications because
+                   it does not require installing a separate
+                   database server like MySQL or PostgreSQL.
+
+
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+    </dependency>
+
+            ~~ Instead of manually writing constructors, getters, setters, equals(),
+               hashCode(), and toString(), you simply add Lombok annotations, and
+               Lombok generates them automatically.
+*/
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Repository/Employee_Repository
+
+code:
+    package com.urgekol.code_module1_Introduction.Repository;
+
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import org.springframework.data.jpa.repository.JpaRepository;
+    import org.springframework.stereotype.Repository;
+
+    @Repository
+    public interface Employee_Repository extends JpaRepository<Employee_Entity, Integer>
+    {
+
+    }
+
+
+/*
+    ☐ What is JPA?
+
+    ~~ JPA (Java Persistence API) is a set of rules (specifications)
+       that defines how Java objects should be stored in a database
+       and retrieved back from it.
+
+       The database understands SQL queries.
+       Java applications work with Java objects.
+
+       JPA acts as a bridge between Java objects and the database
+       by defining the standard way they should be mapped.
+
+    Simply put,
+
+              Java Objects
+                    ↓
+                   JPA
+                    ↓
+                Database
+
+
+    ☐ What is Hibernate?
+
+    ~~ Hibernate is the most popular implementation of JPA.
+
+       JPA only defines the rules.
+       Hibernate actually performs the work.
+
+       For example,
+
+            employee_repository.findAll();
+
+       Hibernate automatically generates SQL similar to:
+
+            SELECT * FROM employees;
+
+       Likewise,
+
+            employee_repository.save(employee);
+
+       automatically generates an INSERT or UPDATE query
+       depending on whether the record already exists.
+
+    Simply put,
+
+                   JPA
+                    ↓
+              Defines Rules
+
+                Hibernate
+                    ↓
+          Implements Those Rules
+         and Executes SQL Queries
+
+
+    ☐ What is JpaRepository?
+
+    ~~  JpaRepository is a ready-made interface provided by Spring Data JPA.
+
+        Instead of writing SQL queries yourself, it already provides commonly used
+        database operations.
+                            By extending JpaRepository, Spring automatically creates
+                            the implementation at runtime.
+
+        Some commonly used methods are:
+                                    • save()
+                                    • findById()
+                                    • findAll()
+                                    • deleteById()
+                                    • existsById()
+                                    • count()
+
+       For example,
+
+           | employee_repository.findAll();
+                   ↳ retrieves all employee records.
+
+           | employee_repository.findById(id);
+                   ↳ retrieves an employee by its ID.
+
+           | employee_repository.save(employee);
+                   ↳ inserts a new employee or updates an existing one.
+
+           | employee_repository.deleteById(id);
+                   ↳ deletes an employee from the database.
+
+    Simply put,
+
+              JpaRepository
+                    ↓
+          Ready-made CRUD Methods
+                    ↓
+             Spring Data JPA
+                    ↓
+                 Database
+*/
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Services/Employee_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Services;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
+    import org.springframework.stereotype.Service;
+
+    import java.util.ArrayList;
+    import java.util.List;
+
+    @Service
+    public class Employee_Service
+    {
+        private final Employee_Repository employee_repository;
+
+        public Employee_Service(Employee_Repository employee_repository)
+        {
+            this.employee_repository = employee_repository;
+        }
+
+
+        // GET Employee by ID
+        public EmployeeDTO getEmployeeById(Integer id)
+        {
+            Employee_Entity employee = employee_repository.findById(id).orElse(null);
+
+            if (employee == null)
+            {
+                return null;
+            }
+
+            // Convert Entity → DTO
+            EmployeeDTO dto = new EmployeeDTO(
+                    employee.getName(),
+                    employee.getEmail(),
+                    employee.getAge()
+            );
+
+            return dto;
+        }
+
+
+        // GET All Employees
+        public List<EmployeeDTO> getEmployees()
+        {
+            List<Employee_Entity> employees = employee_repository.findAll();
+            List<EmployeeDTO> employeeDTOList = new ArrayList<>();
+
+            // Convert every Entity into a DTO
+            for (Employee_Entity employee : employees)
+            {
+                EmployeeDTO dto = new EmployeeDTO(
+                        employee.getName(),
+                        employee.getEmail(),
+                        employee.getAge()
+                );
+
+                employeeDTOList.add(dto);
+            }
+
+            return employeeDTOList;
+        }
+
+
+        // CREATE Employee
+        public EmployeeDTO createEmployee(EmployeeDTO inputEmployee)
+        {
+            // Convert DTO → Entity
+            Employee_Entity employee = new Employee_Entity();
+
+            employee.setName(inputEmployee.getName());
+            employee.setEmail(inputEmployee.getEmail());
+            employee.setAge(inputEmployee.getAge());
+
+            Employee_Entity savedEmployee = employee_repository.save(employee);
+
+            // Convert Entity → DTO
+            EmployeeDTO dto = new EmployeeDTO(
+                    savedEmployee.getName(),
+                    savedEmployee.getEmail(),
+                    savedEmployee.getAge()
+            );
+
+            return dto;
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Services.Employee_Service;
+    import org.springframework.web.bind.annotation.*;
+
+    import java.util.List;
+
+    @RestController
+    @RequestMapping("/employees")
+    public class Employee_Controller
+    {
+        private final Employee_Service employee_service;
+
+        // Constructor Injection
+        public Employee_Controller(Employee_Service employee_service)
+        {
+            this.employee_service = employee_service;
+        }
+
+
+        // GET /employees/{employeeId}
+        @GetMapping("/{employeeId}")
+        public EmployeeDTO getEmployeeById(@PathVariable(name = "employeeId") Integer id)
+        {
+            return employee_service.getEmployeeById(id);
+
+            /*
+                SELECT *
+                FROM employees
+                WHERE id = ?;
+            */
+        }
+
+
+        @GetMapping                     // Same as --> GET /employees
+        public List<EmployeeDTO> getEmployees()
+        {
+            return employee_service.getEmployees();
+
+            /*
+                SELECT *
+                FROM employees;
+            */
+        }
+
+
+        @PostMapping
+        public EmployeeDTO createEmployee(@RequestBody EmployeeDTO inputEmployee)
+        {
+            return employee_service.createEmployee(inputEmployee);
+        }
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # The default port is 8080 if server.port is not specified.
+
+
+/*
+    POST http://localhost:5000/employees -> Body (raw)
+                ↓
+    {
+        "id": 1,
+        "name": "Argha",
+        "email": argha@gmail.com,
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": false
+    }
+
+    and,
+
+    {
+        "id": 2,
+        "name": "Dip",
+        "email": dip@gmail.com,
+        "age": 20,
+        "dateOfJoining": "2024-03-24",
+        "isActive": true
+    }
+
+
+    GET http://localhost:5000/employees
+               ↓
+    [
+        {
+            "name": "Argha",
+            "email": "argha@gmail.com",
+            "age": 24
+        },
+        {
+            "name": "Dip",
+            "email": "dip@gmail.com",
+            "age": 20
+        }
+    ]
+
+
+    Complete Flow:
+
+             Client (Browser / Postman)
+                        ↓
+                Employee_Controller
+                        ↓
+                 Employee_Service
+                        ↓
+                Employee_Repository
+                        ↓
+                  JpaRepository
+                        ↓
+                    Hibernate
+                        ↓
+             Database (employees table)
+                        ↓
+       Employee_Entity / List<Employee_Entity>
+                        ↓
+          EmployeeDTO / List<EmployeeDTO>
+                        ↓
+             Jackson (JSON Converter)         ~~ is a highly efficient, multi-purpose data-processing library for Java,
+                        ↓                        most famously used as a JSON converter to serialize Java objects into JSON
+              JSON Response in Postman
+*/

@@ -1,7 +1,7 @@
 package com.urgekol.code_module1_Introduction.Controller;
 
-import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
-import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
+import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+import com.urgekol.code_module1_Introduction.Services.Employee_Service;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,32 +10,43 @@ import java.util.List;
 @RequestMapping("/employees")
 public class Employee_Controller
 {
-    private final Employee_Repository employee_repository;
+    private final Employee_Service employee_service;
 
-    public Employee_Controller(Employee_Repository employee_repository)
+    // Constructor Injection
+    public Employee_Controller(Employee_Service employee_service)
     {
-        this.employee_repository = employee_repository;
+        this.employee_service = employee_service;
     }
 
-
+    // GET /employees/{employeeId}
     @GetMapping("/{employeeId}")
-    public Employee_Entity getEmployeeById(@PathVariable(name="employeeId") Integer id)
+    public EmployeeDTO getEmployeeById(@PathVariable(name = "employeeId") Integer id)
     {
-        return employee_repository.findById(id).orElse(null);
+        return employee_service.getEmployeeById(id);
+
+        /*
+            SELECT *
+            FROM employees
+            WHERE id = ?;
+        */
     }
 
-
+    // GET /employees
     @GetMapping
-    public List<Employee_Entity> getEmployees(@RequestParam(required=false, name = "inputAge") Integer age,
-                                              @RequestParam(required=false) String sortBy)
+    public List<EmployeeDTO> getEmployees()
     {
-        return employee_repository.findAll();
+        return employee_service.getEmployees();
+
+        /*
+            SELECT *
+            FROM employees;
+        */
     }
 
-
+    // POST /employees
     @PostMapping
-    public Employee_Entity createEmployee(@RequestBody Employee_Entity inputEmployee)
+    public EmployeeDTO createEmployee(@RequestBody EmployeeDTO inputEmployee)
     {
-        return employee_repository.save(inputEmployee);
+        return employee_service.createEmployee(inputEmployee);
     }
 }

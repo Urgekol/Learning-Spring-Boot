@@ -4,46 +4,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="928f6af0-b064-4c60-aa23-7b6940a130b5" name="Changes" comment="Note-5">
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_05.5.1_Multiple_Constructor_DI_Soln" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_14_RestController" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_16_Diff_RequestMapping_GetMapping" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_18.0_PathVariable" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_18.5_PathVariable_Exercise" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_19_PathVariable_DTO" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_20.0_RequestParam" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_20.5_RequestParam_Exercise" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_21_RequestParam_DTO" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.0_DTO" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.1_DTO_true_false" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.2_DTO_defaultValue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.3_DTO_change_name" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_24.0_POST_PUT" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_25.0_Entity_Repository" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Entities/Employee_Entity.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Repository/Employee_Repository.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/resources/templates/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+    <list default="true" id="928f6af0-b064-4c60-aa23-7b6940a130b5" name="Changes" comment="Note-26">
+      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_27.0_Service" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_28.2_Controller_Service_Relation" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_28_Structure_Understanding" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_29_Complete_Structure" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Services/Employee_Service.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_1_MVC.txt" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_13_MVC" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_2_Component_Beans.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_3.0_Remove_Tight_Coupling" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_3.5_DI_definition" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_4_Use_of_Primary" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_5_Component_Scope" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_6.0_Constructor_DI" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_6.5_Qualifier_in_Constructor_DI" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_7.0_Conditional_Property" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_7.5_Conditional_Property" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_8_get_beans_instances_HashMap" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_19_PathVariable_DTO" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_19_PathVariable_DTO" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_21_RequestParam_DTO" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_21_RequestParam_DTO" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.0_DTO" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.0_DTO" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.1_DTO_true_false" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.1_DTO_true_false" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.2_DTO_defaultValue" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.2_DTO_defaultValue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.3_DTO_change_name" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_22.5.3_DTO_change_name" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_24.0_POST_PUT" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_24.0_POST_PUT" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_25.0_Entity_Repository" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/Notes/Note_25.0_Entity_Repository" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/code-module1-Introduction/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -183,7 +160,15 @@
       <option name="project" value="LOCAL" />
       <updated>1782024027846</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Note-26">
+      <option name="closed" value="true" />
+      <created>1785096153063</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1785096153063</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -192,6 +177,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Note-2" />
     <MESSAGE value="Note-5" />
-    <option name="LAST_COMMIT_MESSAGE" value="Note-5" />
+    <MESSAGE value="Note-26" />
+    <option name="LAST_COMMIT_MESSAGE" value="Note-26" />
   </component>
 </project>

@@ -1,0 +1,353 @@
+
+
+~~  Note-28: Defining and the usage of all the components used (Client, Controller, Service, Repository, Entity, and DTO)
+
+    ☐ Controller
+
+    ~~ Think of the Controller as the Receptionist of a company.
+
+        Imagine a customer walks into a bank.
+
+        Does the receptionist:
+
+            ✘ Approve loans?
+            ✘ Calculate interest?
+            ✘ Verify documents?
+            ✘ Transfer money?
+
+        No.
+
+        She simply asks,
+
+            "What do you need?"
+
+        and forwards the request to the correct department.
+
+        A Spring Controller behaves exactly the same way.
+
+        When a request arrives,
+
+            GET /employees
+
+        the Controller understands,
+
+            "The client wants employee data."
+
+        It does NOT decide how to fetch employees.
+        It does NOT calculate salaries.
+        It does NOT write SQL queries.
+
+        Instead it simply says,
+
+            employeeService.getEmployees();
+
+        and waits for the answer.
+
+        The Controller is responsible for
+
+            ✔ Receiving the HTTP request.
+            ✔ Reading request data
+              (@PathVariable, @RequestParam, @RequestBody).
+            ✔ Calling the appropriate Service.
+            ✔ Returning the HTTP response.
+
+        It never decides
+
+            ✘ Business rules.
+            ✘ Database operations.
+            ✘ How the application works internally.
+
+
+    __ __ __ __
+
+
+    ☐ Service
+
+    ~~ Think of the Service as the Chef in a restaurant.
+
+        The waiter (Controller) takes your order.
+
+            "One Veg Biryani."
+
+        Does the waiter cook it?
+
+        No.
+
+        The waiter gives the order to the Chef.
+
+        The Chef decides
+
+            ✔ Which rice to use.
+            ✔ Which spices to use.
+            ✔ How long to cook.
+            ✔ Whether extra cheese was requested.
+
+        These are decisions.
+
+        The Service also makes decisions.
+
+        Whenever you hear words like
+
+            • Validation
+            • Rule
+            • Calculation
+            • Decision
+            • Workflow
+
+        think
+
+                Service.
+
+        Example
+
+            Employee must be at least 18.
+
+                ✔ Service
+
+        Example
+
+            Salary must be greater than ₹20,000.
+
+                ✔ Service
+
+        Example
+
+            Calculate bonus.
+
+                ✔ Service
+
+        The Service answers only one question:
+
+            "What should happen?"
+
+        The Service does not know
+
+            ✘ HTTP requests.
+            ✘ URLs.
+            ✘ SQL queries.
+
+        It only knows the business rules
+        of the application.
+
+
+    __ __ __ __
+
+
+    ☐ Why shouldn't we write the logic inside the Controller?
+
+    ~~ At first, moving the code to a Service seems pointless.
+
+        After all,
+
+            Controller
+                ↓
+            Service
+
+        simply moves the code from one class to another.
+
+        So what is the actual benefit?
+
+        Imagine your project grows.
+
+        Today,
+
+            Browser
+
+        creates an employee.
+
+        Tomorrow,
+
+            • Mobile App
+            • Admin Panel
+            • Scheduled Job
+            • Kafka Consumer
+
+        also need to create employees.
+
+        Should all of them duplicate
+        the same validation logic?
+
+                NO.
+
+        Instead,
+
+                Browser
+                   │
+               Mobile App
+                   │
+               Admin Panel
+                   │
+              Scheduled Job
+                   │
+                   ↓
+             Employee_Service
+
+        Everyone reuses the same business logic.
+
+        The Controller understands
+
+            ✔ HTTP Requests.
+            ✔ HTTP Responses.
+            ✔ URLs.
+
+        The Service understands
+
+            ✔ Business Rules.
+            ✔ Validation.
+            ✔ Calculations.
+            ✔ Decisions.
+
+        This separation makes the code
+
+            ✔ Reusable.
+            ✔ Easier to test.
+            ✔ Easier to maintain.
+            ✔ Easier to change.
+
+        Even if the Service becomes large,
+        it can later be divided into
+
+            EmployeeValidationService
+
+            EmployeeSalaryService
+
+            EmployeeNotificationService
+
+            EmployeeReportService
+
+        The same separation continues.
+
+        The goal is NOT to keep one class small.
+
+        The goal is to give every class
+        exactly one responsibility.
+
+
+    __ __ __ __
+
+
+    ☐ How the Layers Communicate
+
+    ~~ Every layer communicates only
+       with the layer directly below it.
+
+             Client
+               │
+               ↓
+           Controller
+               │
+               ↓
+            Service
+               │
+               ↓
+           Repository
+               │
+               ↓
+            Database
+
+        The Controller never communicates
+        directly with the Database.
+
+        The Repository never communicates
+        with the Client.
+
+        Every layer has
+
+            ✔ One responsibility.
+            ✔ One direct dependency.
+
+        This makes the application easier
+        to understand, maintain, and test.
+
+
+    __ __ __ __
+
+
+    ☐ How to Decide Where Code Belongs
+
+    Whenever you write a line of code,
+    ask yourself:
+
+        Is this related to HTTP?
+
+                ✔ Controller
+
+        Is this deciding how the application behaves?
+
+                ✔ Service
+
+        Is this fetching or saving data
+        from the database?
+
+                ✔ Repository
+
+        Is this representing one
+        database table?
+
+                ✔ Entity
+
+        Is this deciding what data
+        should be sent or received?
+
+                ✔ DTO
+
+
+    __ __ __ __
+
+
+    ☐ One Question to Ask Yourself
+
+    Whenever you write a new line of code,
+    ask yourself,
+
+            "Who is responsible for this?"
+
+    If the answer is
+
+        HTTP
+
+            ✔ Controller
+
+        Business Rule
+
+            ✔ Service
+
+        Database
+
+            ✔ Repository
+
+        Table Representation
+
+            ✔ Entity
+
+        Data Transfer
+
+            ✔ DTO
+
+    If every class has only one responsibility,
+
+    your project will naturally remain
+
+            ✔ Clean.
+            ✔ Easy to maintain.
+            ✔ Easy to understand.
+            ✔ Easy to test.
+
+    __ __ __ __
+
+
+    ☐ One Sentence to Remember Forever
+
+        Client requests.
+
+        Controller receives.
+
+        Service decides.
+
+        Repository communicates.
+
+        Database stores.
+
+        Entity represents.
+
+        DTO transfers.

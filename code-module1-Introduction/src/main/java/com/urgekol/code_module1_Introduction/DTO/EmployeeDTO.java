@@ -1,34 +1,21 @@
 package com.urgekol.code_module1_Introduction.DTO;
 
-import java.time.LocalDate;
-
 public class EmployeeDTO
 {
-    private Integer id;
     private String name;
-    private Double salary;
+    private String email;
     private Integer age;
-    private LocalDate dateOfJoining;
-    private Boolean isWorking;
+
     public EmployeeDTO()
     {
-        // default Constructor
-    }
-    public EmployeeDTO(Integer id, String name, Double salary,
-                       Integer age, LocalDate dateOfJoining,
-                       Boolean isWorking)
-    {
-        this.dateOfJoining = dateOfJoining;
-        this.id = id;
-        this.name = name;
-        this.salary = salary;
-        this.age = age;
-        this.isWorking = isWorking;
+
     }
 
-    public Integer getId()
+    public EmployeeDTO(String name, String email, Integer age)
     {
-        return id;
+        this.name = name;
+        this.email = email;
+        this.age = age;
     }
 
     public String getName()
@@ -36,9 +23,19 @@ public class EmployeeDTO
         return name;
     }
 
-    public Double getSalary()
+    public void setName(String name)
     {
-        return salary;
+        this.name = name;
+    }
+
+    public String getEmail()
+    {
+        return email;
+    }
+
+    public void setEmail(String email)
+    {
+        this.email = email;
     }
 
     public Integer getAge()
@@ -46,13 +43,8 @@ public class EmployeeDTO
         return age;
     }
 
-    public LocalDate getDateOfJoining()
+    public void setAge(Integer age)
     {
-        return dateOfJoining;
-    }
-
-    public Boolean getIsWorking()
-    {
-        return isWorking;
+        this.age = age;
     }
 }

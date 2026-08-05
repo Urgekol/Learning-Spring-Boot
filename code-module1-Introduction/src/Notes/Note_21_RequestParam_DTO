@@ -65,24 +65,29 @@ code:
     {
         private Integer id;
         private String name;
-        private Double salary;
+        private String email;
         private Integer age;
         private LocalDate dateOfJoining;
-        private Boolean isWorking;
+        private Boolean isActive;
+
         public EmployeeDTO()
         {
-            // default Constructor
+            // Default Constructor
         }
-        public EmployeeDTO(Integer id, String name, Double salary,
-                           Integer age, LocalDate dateOfJoining,
-                           Boolean isWorking)
+
+        public EmployeeDTO(Integer id,
+                           String name,
+                           String email,
+                           Integer age,
+                           LocalDate dateOfJoining,
+                           Boolean isActive)
         {
-            this.dateOfJoining = dateOfJoining;
             this.id = id;
             this.name = name;
-            this.salary = salary;
+            this.email = email;
             this.age = age;
-            this.isWorking = isWorking;
+            this.dateOfJoining = dateOfJoining;
+            this.isActive = isActive;
         }
 
         public Integer getId()
@@ -90,14 +95,29 @@ code:
             return id;
         }
 
+        public void setId(Integer id)
+        {
+            this.id = id;
+        }
+
         public String getName()
         {
             return name;
         }
 
-        public Double getSalary()
+        public void setName(String name)
         {
-            return salary;
+            this.name = name;
+        }
+
+        public String getEmail()
+        {
+            return email;
+        }
+
+        public void setEmail(String email)
+        {
+            this.email = email;
         }
 
         public Integer getAge()
@@ -105,25 +125,95 @@ code:
             return age;
         }
 
+        public void setAge(Integer age)
+        {
+            this.age = age;
+        }
+
         public LocalDate getDateOfJoining()
         {
             return dateOfJoining;
         }
 
-        public Boolean getIsWorking()
+        public void setDateOfJoining(LocalDate dateOfJoining)
         {
-            return isWorking;
+            this.dateOfJoining = dateOfJoining;
+        }
+
+        public Boolean getIsActive()
+        {
+            return isActive;
+        }
+
+        public void setIsActive(Boolean isActive)
+        {
+            this.isActive = isActive;
         }
     }
 
-/*
-    ☐ Why use wrapper classes here?
+    ☐ What is DTO?
 
-       • Primitive❌	     Wrapper✅	        Reason
-       • int	             Integer	        Can store null if ID is unknown or optional.
-       • double	             Double	            Can store null if salary is unavailable.
-       • int	             Integer	        Can store null if age is not provided.
-       • boolean	         Boolean	        Can store null if working status is unknown.
+    ~~ DTO stands for Data Transfer Object.
+
+        A DTO is an object used to transfer data
+        between the Client and the Server.
+
+        Unlike an Entity,
+
+            • It is NOT mapped to a database table.
+            • It is NOT used by the Repository.
+            • It only carries the required data.
+
+        At this stage of learning,
+        EmployeeDTO contains almost the same fields
+        as Employee_Entity.
+
+        This is intentional.
+
+        The goal is to understand the architecture first.
+
+        In real-world applications,
+        a DTO usually contains only the data
+        that should be sent to or received from
+        the Client.
+
+    Simply put,
+
+            Client
+                ↕
+            EmployeeDTO
+
+            EmployeeDTO
+                ↕
+          Employee_Entity
+
+          Employee_Entity
+                ↕
+            Database
+
+    __ __ __ __
+
+
+/*
+    ☐ Why use Wrapper Classes instead of Primitive Data Types?
+
+    Primitive❌       Wrapper✅         Reason
+
+    int               Integer           Can store null if the value is unknown or optional.
+    double            Double            Can store null if the value is unavailable.
+    boolean           Boolean           Can store null when the state is unknown.
+
+    Spring Boot, Hibernate, and Jackson generally prefer wrapper classes because:
+
+        • They can represent missing or optional values using null.
+        • They work well with database columns that may contain NULL.
+        • They allow JSON fields to be omitted without causing errors.
+
+    Example:
+
+        Integer age = null;         ✔ Valid
+
+        int age = null;             ✘ Compile-time Error
 */
 
 __ __ __ __
@@ -151,7 +241,7 @@ code:
             return new EmployeeDTO(
                     employeeId,
                     "Argha",
-                    25000.0,
+                    "argha@gmail.com",
                     24,
                     LocalDate.of(2024, 3, 24),
                     true
@@ -178,9 +268,9 @@ code:
     {
       "id": 1,
       "name": "Argha",
-      "salary": 25000.0,
+      "email": "argha@gmail.com",
       "age": 24,
       "dateOfJoining": "2024-03-24",
-      "isWorking": true
+      "isActive": true
     }
 */
