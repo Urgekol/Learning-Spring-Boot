@@ -1,0 +1,155 @@
+
+
+~~  Note-9: Purpose of @ConditionalOnBean(.....)
+                         and
+                      @ConditionalOnMissingBean(.....)
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               ├── NotificationService.java
+            │               ├── EmailServer.java
+            │               │
+            │               └── Implement
+            │                      ├── Email_Notification_Service.java
+            │                      └── SMS_Notification_Service.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+    	@Autowired
+        NotificationService  notificationService;
+
+    	public static void main(String[] args)
+    	{
+    		SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+    	}
+
+    	@Override
+    	public void run(String... args)
+    	{
+    		notificationService.send("Hello World");
+    	}
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Implement
+
+/Email_Notification_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Implement;
+
+    import com.urgekol.code_module1_Introduction.EmailServer;
+    import com.urgekol.code_module1_Introduction.NotificationService;
+    import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+    import org.springframework.stereotype.Component;
+
+    @Component
+    @ConditionalOnBean(EmailServer.class)
+    public class Email_Notification_Service implements NotificationService
+    {
+        @Override
+        public void send(String message)
+        {
+            System.out.println("Email sending.... " + message);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Implement
+
+/SMS_Notification_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Implement;
+
+    import com.urgekol.code_module1_Introduction.EmailServer;
+    import com.urgekol.code_module1_Introduction.NotificationService;
+    import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+    import org.springframework.stereotype.Component;
+
+    @Component
+    @ConditionalOnMissingBean(EmailServer.class)
+    public class SMS_Notification_Service implements NotificationService
+    {
+        @Override
+        public void send(String message)
+        {
+            System.out.println("SMS sending.... " + message);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    public interface NotificationService
+    {
+        void send(String message);
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/EmailServer
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.stereotype.Component;
+
+    @Component
+    public class EmailServer
+    {
+
+    }
+
+    /*
+        If the @Component is present/written in the code,
+        it will create the Email_Notification_Service bean
+
+        Else if the @Component is absent/not written in the code,
+        it will create the SMS_Notification_Service bean
+    */
+
+__ __ __ __
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"
+

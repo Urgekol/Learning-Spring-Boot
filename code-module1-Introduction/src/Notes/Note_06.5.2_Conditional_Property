@@ -1,0 +1,148 @@
+
+
+~~  Note-6: Creating Beans Conditionally Using @ConditionalOnProperty
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               ├── NotificationService.java
+            │               │
+            │               └── Implement
+            │                      ├── EmailNotificationService.java
+            │                      └── SMSNotificationService.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        @Autowired
+        NotificationService notificationService;                // Spring creates: NotificationService notificationService = new NotificationService();
+        // Dependency Injection
+
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+            notificationService.send("Hello World");
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Implement
+
+/Email_Notification_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Implement;
+
+    import com.urgekol.code_module1_Introduction.NotificationService;
+    import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+    import org.springframework.stereotype.Component;
+
+    @Component
+    @ConditionalOnProperty(
+            name = "payment.gateway",
+            havingValue = "email"
+    )
+    public class EmailNotificationService implements NotificationService
+    {
+        @Override
+        public void send(String message)
+        {
+            System.out.println("Email sending.... " + message);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Implement
+
+/SMS_Notification_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Implement;
+
+    import com.urgekol.code_module1_Introduction.NotificationService;
+    import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+    import org.springframework.stereotype.Component;
+
+    @Component
+    @ConditionalOnProperty(
+            name = "payment.gateway",
+            havingValue = "sms"
+    )
+    public class SMSNotificationService implements NotificationService
+    {
+        @Override
+        public void send(String message)
+        {
+            System.out.println("SMS sending.... " + message);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    public interface NotificationService
+    {
+        void send(String message);
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port=5000
+
+    # Select the notification service
+    payment.gateway=email
+
+
+/*
+        application.properties
+                  ↓
+        payment.gateway=email
+                  ↓
+        @ConditionalOnProperty
+                  ↓
+     EmailNotificationService Bean
+                  ↓
+          NotificationService
+                  ↓
+    CodeModule1IntroductionApplication
+*/

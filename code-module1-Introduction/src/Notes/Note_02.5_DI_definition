@@ -1,0 +1,74 @@
+
+
+~~  Note-2: Removal of Tight Coupling using Dependency Injection
+
+    ☐ Dependency Injection
+
+    ~~  Dependency Injection (DI) is a design pattern in which an object receives its required
+        dependencies from an external source rather than creating them itself.
+
+
+    || BAD: Tight Coupling
+
+    code:
+        @SpringBootApplication
+        public class CodeModule1IntroductionApplication implements CommandLineRunner
+        {
+            private Email_Notification_Service notificationService = new Email_Notification_Service();
+
+            @Override
+            public void run(String... args)
+            {
+                notificationService.send("Hello World");
+            }
+        }
+
+    __ __ __ __
+
+    ☐ Problems ~
+
+      i. CodeModule1IntroductionApplication is directly dependent on EmailNotificationService.
+     ii. Cannot easily switch to SMS_Notification_Service.
+    iii. Violates Dependency Inversion Principle (DIP).
+     iv. Difficult to test and mock.
+      v. The application class is responsible for creating the object.
+
+
+    || GOOD: Dependency Injection + Loose Coupling
+
+    code:
+        @SpringBootApplication
+        public class CodeModule1IntroductionApplication implements CommandLineRunner
+        {
+            @Autowired
+            private NotificationService notificationService;
+
+            @Override
+            public void run(String... args)
+            {
+                notificationService.send("Hello World");
+            }
+        }
+
+    || The application depends on the interface, not on a specific implementation.
+
+    || Spring decides whether to inject:
+
+        > Email_Notification_Service
+
+        or
+
+        > SMS_Notification_Service
+
+       (based on your configuration)
+
+
+    || My Project's Dependency chain is:
+
+         CodeModule1IntroductionApplication
+                        ↓
+                NotificationService
+                        ↓
+            Email_Notification_Service
+                        OR
+             SMS_Notification_Service

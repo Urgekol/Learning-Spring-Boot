@@ -1,0 +1,141 @@
+
+
+~~  Note-7: Injecting All Bean Implementations Using Map
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               ├── NotificationService.java
+            │               │
+            │               └── Implement
+            │                      ├── EmailNotificationService.java
+            │                      └── SMSNotificationService.java
+            │
+            └── resources
+                └── application.properties
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    import java.util.HashMap;
+    import java.util.Map;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        private final Map<String, NotificationService> notificationServices;
+
+        public CodeModule1IntroductionApplication(
+                Map<String, NotificationService> notificationServices)
+        {
+            this.notificationServices = notificationServices;
+        }
+
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+            notificationServices.forEach((beanName, notificationService) -> {
+                System.out.println(beanName + " --> "
+                        + notificationService.getClass().getSimpleName());
+            });
+        }
+    }
+
+    /*
+    	Why not HashMap used instead of Map?
+
+    	~ We use "Map" instead of "HashMap" because it promotes loose coupling,
+    	  follows the "Dependency Inversion Principle", provides flexibility
+    	  to change implementations, and aligns with Spring's dependency
+    	  injection philosophy of programming to interfaces rather than
+    	  implementations.
+    */
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Implement
+
+/Email_Notification_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Implement;
+
+    import com.urgekol.code_module1_Introduction.NotificationService;
+    import org.springframework.stereotype.Component;
+
+    @Component("email")
+    public class EmailNotificationService implements NotificationService
+    {
+        @Override
+        public void send(String message)
+        {
+            System.out.println("Email sending... " + message);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Implement
+
+/SMS_Notification_Service
+
+code:
+    package com.urgekol.code_module1_Introduction.Implement;
+
+    import com.urgekol.code_module1_Introduction.NotificationService;
+    import org.springframework.stereotype.Component;
+
+    @Component("sms")
+    public class SMSNotificationService implements NotificationService
+    {
+        @Override
+        public void send(String message)
+        {
+            System.out.println("SMS sending... " + message);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  -->  Interface
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    public interface NotificationService
+    {
+        void send(String message);
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # the default port will be "8080" if we don't mention the "server.port"

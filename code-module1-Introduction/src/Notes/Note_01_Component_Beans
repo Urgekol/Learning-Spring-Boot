@@ -1,0 +1,128 @@
+
+
+~~  Note-1: Introduction to Components, Beans, and the IoC Container
+
+    ☐ Project Structure:
+
+        src
+        │
+        └── main
+            ├── java
+            │   └── com
+            │       └── urgekol
+            │           └── code_module1_Introduction
+            │               │
+            │               ├── CodeModule1IntroductionApplication.java
+            │               ├── Payment.java
+            │               └── AppConfig.java
+            │
+            └── resources
+
+    __ __ __ __
+
+
+    ☐ What is the use of the CommandLineRunner interface?
+
+    ~~  "CommandLineRunner" is a Spring Boot interface that allows you to execute
+        code after the Spring application context has been initialized and all
+        required beans have been created and dependency injection has been completed.
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        @Autowired
+        Payment paymentObj;		// Spring creates: Payment paymentObj = new Payment();
+        // Dependency Injection
+
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+            paymentObj.paying();
+        }
+    }
+
+    /*
+        ☐ Why Not Call It Inside main()?
+
+        a. main() is a static method.
+        b. Spring performs dependency injection after creating the application object.
+        c. paymentObj belongs to the application object, not to the static main() method.
+
+        Therefore, paymentObj cannot be accessed directly inside main().
+    */
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/Payment
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.stereotype.Component;
+
+    @Component          // Helps to create a bean - object created automatically by Spring
+    public class Payment
+    {
+        void paying()
+        {
+            System.out.println("Paying");
+        }
+    }
+
+
+Directory source:
+/src/main/java/com.urgekol.code_module1_Introduction/AppConfig
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.context.annotation.Bean;
+    import org.springframework.context.annotation.Configuration;
+
+    // Configuration class used to define beans manually using @Bean methods.
+
+    @Configuration
+    public class AppConfig
+    {
+        @Bean
+        Payment paymentObj()
+        {
+            return new Payment();
+        }
+    }
+
+/*
+    | Note:
+        Normally, use either @Component or @Bean for the same class, not both.
+        Using both creates two beans of the same type, which may cause ambiguity
+        during dependency injection.
+
+    __ __ __ __
+
+
+    ☐ Difference between @Component and @Bean
+
+    @Component
+    • Applied directly to a class.
+    • Spring automatically creates the bean during component scanning.
+
+    @Bean
+    • Applied to a method inside a @Configuration class.
+    • Spring creates the bean using the object returned by that method.
+*/
