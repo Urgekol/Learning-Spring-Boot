@@ -42,9 +42,8 @@ code:
         NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
         // Dependency Injection
 
-        public CodeModule1IntroductionApplication(
-                @Qualifier("email")
-                NotificationService notificationService)
+        public CodeModule1IntroductionApplication(@Qualifier("email")
+                                                  NotificationService notificationService)
         {
             this.notificationService=notificationService;		// constructor DI is more preferred
         }

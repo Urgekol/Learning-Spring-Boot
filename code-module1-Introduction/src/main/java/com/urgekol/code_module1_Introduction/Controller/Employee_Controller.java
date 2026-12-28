@@ -1,7 +1,11 @@
 package com.urgekol.code_module1_Introduction.Controller;
 
 import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
 import com.urgekol.code_module1_Introduction.Services.Employee_Service;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,20 +24,22 @@ public class Employee_Controller
 
     // GET /employees/{employeeId}
     @GetMapping("/{employeeId}")
-    public EmployeeDTO getEmployeeById(@PathVariable(name = "employeeId") Integer id)
+    public ResponseEntity<?> getEmployeeById(@PathVariable Integer employeeId)
     {
-        return employee_service.getEmployeeById(id);
+        EmployeeDTO employee = employee_service.getEmployeeById(employeeId);
 
-        /*
-            SELECT *
-            FROM employees
-            WHERE id = ?;
-        */
+        if (employee == null)
+        {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                    .body("Employee Not Found");
+        }
+
+        return ResponseEntity.ok(employee);
     }
 
     // GET /employees
     @GetMapping
-    public List<EmployeeDTO> getEmployees()
+    public List<Employee_Entity> getEmployees()
     {
         return employee_service.getEmployees();
 
@@ -45,8 +51,43 @@ public class Employee_Controller
 
     // POST /employees
     @PostMapping
-    public EmployeeDTO createEmployee(@RequestBody EmployeeDTO inputEmployee)
+    public EmployeeDTO createEmployee(@Valid
+                                      @RequestBody EmployeeDTO inputEmployee)
     {
         return employee_service.createEmployee(inputEmployee);
+    }
+
+    // PUT /employees/{employeeId}
+    @PutMapping("/{employeeId}")
+    public EmployeeDTO updateEmployeeId(@PathVariable Integer employeeId, @RequestBody EmployeeDTO employeeDTO)
+    {
+        return employee_service.updateEmployeeId(
+                employeeId,
+                employeeDTO
+        );
+    }
+
+    // PATCH /employees/{employeeId}
+    @PatchMapping("/{employeeId}")
+    public ResponseEntity<?> patchEmployee(@PathVariable Integer employeeId,
+                                           @RequestBody EmployeeDTO employeeDTO)
+    {
+        EmployeeDTO employee = employee_service.patchEmployee(employeeId, employeeDTO);
+
+        return ResponseEntity.ok(employee);
+    }
+
+    @DeleteMapping("/{employeeId}")
+    public ResponseEntity<String> deleteEmployeeId(@PathVariable Integer employeeId)
+    {
+        boolean exists = employee_service.deleteEmployee(employeeId);
+
+        if (!exists)
+        {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                    .body("Employee Not Found");
+        }
+
+        return ResponseEntity.ok("Employee Deleted Successfully");
     }
 }

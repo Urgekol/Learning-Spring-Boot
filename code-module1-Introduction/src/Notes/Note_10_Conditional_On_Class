@@ -2,7 +2,7 @@
 
 ~~  Note-10: Purpose of @ConditionalOnClass(.....)
                           and
-                       @ConditionalOnMissingClass(.....)
+                        @ConditionalOnMissingClass(.....)
 
     ☐ Project Structure:
 

@@ -106,7 +106,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  -->  Interface
 
 code:
     package com.urgekol.code_module1_Introduction;

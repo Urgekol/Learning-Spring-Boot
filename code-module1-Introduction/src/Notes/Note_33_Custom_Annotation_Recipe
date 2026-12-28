@@ -1,0 +1,571 @@
+~~ Note-33: Custom Validator in Spring Boot
+
+    ☐ A Custom Validator is used when the built-in
+      Jakarta Validation annotations such as @NotBlank,
+      @Size, @Email, @Min, @Max, etc. cannot express
+      the validation rule I need.
+
+    __ __ __ __
+
+    ☐ Basic Working:
+
+        Validation Rule
+              ↓
+        Custom Annotation
+              ↓
+        @Constraint
+              ↓
+        Validator Class
+              ↓
+        ConstraintValidator
+              ↓
+        initialize()       ← Reads configuration
+              ↓
+        isValid()          ← Actual validation logic
+              ↓
+          true / false
+
+    __ __ __ __
+
+    ☐ 1. Create the Custom Annotation
+
+        Example:
+
+        @Documented
+        @Constraint(validatedBy = ValidEmployeeNameValidator.class)
+        @Target(ElementType.FIELD)
+        @Retention(RetentionPolicy.RUNTIME)
+        public @interface ValidEmployeeName
+        {
+            String message() default "Invalid employee name";
+
+            Class<?>[] groups() default {};
+
+            Class<? extends Payload>[] payload() default {};
+        }
+
+        Required imports:
+
+        import jakarta.validation.Constraint;
+        import jakarta.validation.Payload;
+
+        import java.lang.annotation.*;
+
+    __ __ __ __
+
+    ☐ 2. Understand the Annotation
+
+        @Documented
+            ~~ Makes the annotation appear in generated
+               Java documentation.
+
+        @Constraint(
+            validatedBy = ValidEmployeeNameValidator.class
+        )
+            ~~ Connects the Custom Annotation with the
+               Validator Class.
+
+            @ValidEmployeeName
+                    ↓
+            ValidEmployeeNameValidator
+
+        @Target(ElementType.FIELD)
+            ~~ Defines where the annotation can be used.
+
+            FIELD
+                ↓
+            Can be applied to:
+
+            @ValidEmployeeName
+            private String name;
+
+        @Retention(RetentionPolicy.RUNTIME)
+            ~~ Keeps the annotation available at Runtime
+               so Jakarta Validation can use it.
+
+        message()
+            ~~ Defines the default validation error message.
+
+        groups()
+            ~~ Used to group validation constraints.
+               Usually kept empty for basic validation.
+
+        payload()
+            ~~ Provides additional metadata for the
+               validation constraint.
+               Usually kept empty for basic validation.
+
+    __ __ __ __
+
+    ☐ 3. Create the Validator Class
+
+        public class ValidEmployeeNameValidator
+                implements ConstraintValidator<
+                        ValidEmployeeName,
+                        String>
+        {
+        }
+
+        ConstraintValidator<
+            Custom Annotation,
+            Type of Value
+        >
+
+        Therefore:
+
+        ConstraintValidator<
+            ValidEmployeeName,
+            String
+        >
+
+        means:
+
+        "ValidEmployeeNameValidator validates
+         String values."
+
+        Other examples:
+
+        ConstraintValidator<MyAnnotation, String>
+
+        ConstraintValidator<MyAnnotation, Integer>
+
+        ConstraintValidator<MyAnnotation, LocalDate>
+
+        ConstraintValidator<MyAnnotation, EmployeeDTO>
+
+    __ __ __ __
+
+    ☐ 4. Implement `isValid()`
+
+        @Override
+        public boolean isValid(
+                String value,
+                ConstraintValidatorContext context)
+        {
+            // Validation logic
+
+            return true;
+        }
+
+        `value`
+            ~~ The actual value being validated.
+
+            Example:
+
+            @ValidEmployeeName
+            private String name;
+
+            If:
+
+            name = "Argha"
+
+            then:
+
+            value = "Argha"
+
+        `context`
+            ~~ Provides access to the current validation
+               context and can be used to create or
+               customize validation messages.
+
+    __ __ __ __
+
+    ☐ 5. Write the Actual Validation Logic
+
+        Example rule:
+
+            Employee name:
+
+                ✓ Cannot be null
+                ✓ Cannot be blank
+                ✓ Can contain only letters and spaces
+
+        @Override
+        public boolean isValid(
+                String value,
+                ConstraintValidatorContext context)
+        {
+            if (value == null)
+            {
+                return false;
+            }
+
+            if (value.isBlank())
+            {
+                return false;
+            }
+
+            return value.matches("[a-zA-Z ]+");
+        }
+
+        Working:
+
+            value == null
+                    ↓
+                 false
+
+            value.isBlank()
+                    ↓
+                 false
+
+            matches("[a-zA-Z ]+")
+                    ↓
+            Only letters/spaces?
+                    ↓
+                true / false
+
+    __ __ __ __
+
+    ☐ 6. Use the Custom Annotation in DTO
+
+        public class EmployeeDTO
+        {
+            @ValidEmployeeName
+            private String name;
+
+            @NotBlank
+            @Email
+            private String email;
+
+            @NotNull
+            @Min(18)
+            @Max(65)
+            private Integer age;
+        }
+
+        Now:
+
+            @ValidEmployeeName
+            private String name;
+
+        means:
+
+            EmployeeDTO.name
+                  ↓
+            @ValidEmployeeName
+                  ↓
+            ValidEmployeeNameValidator
+                  ↓
+            isValid()
+
+    __ __ __ __
+
+    ☐ 7. Use `@Valid` to Trigger Validation
+
+        Controller:
+
+        @PostMapping
+        public EmployeeDTO createEmployee(
+                @Valid
+                @RequestBody EmployeeDTO employeeDTO)
+        {
+            return employee_service.createEmployee(employeeDTO);
+        }
+
+        @RequestBody
+            ~~ Converts JSON request data into the DTO.
+
+        @Valid
+            ~~ Tells Spring to validate the DTO using
+               the validation annotations present on it.
+
+        Flow:
+
+            JSON
+              ↓
+            @RequestBody
+              ↓
+            EmployeeDTO
+              ↓
+            @Valid
+              ↓
+            Bean Validation
+              ↓
+            Custom Validator
+              ↓
+            true / false
+
+    __ __ __ __
+
+    ☐ 8. Custom Validator with Configuration
+
+        A Custom Annotation can have its own
+        configuration values.
+
+        Example:
+
+        @ValidEmployeeName(min = 2, max = 50)
+        private String name;
+
+        Annotation:
+
+        @Documented
+        @Constraint(validatedBy = ValidEmployeeNameValidator.class)
+        @Target(ElementType.FIELD)
+        @Retention(RetentionPolicy.RUNTIME)
+        public @interface ValidEmployeeName
+        {
+            String message() default
+                    "Employee name must be between 2 and 50 characters";
+
+            int min() default 2;
+
+            int max() default 50;
+
+            Class<?>[] groups() default {};
+
+            Class<? extends Payload>[] payload() default {};
+        }
+
+        Validator:
+
+        public class ValidEmployeeNameValidator
+                implements ConstraintValidator<
+                        ValidEmployeeName,
+                        String>
+        {
+            private int min;
+            private int max;
+
+            @Override
+            public void initialize(
+                    ValidEmployeeName annotation)
+            {
+                min = annotation.min();
+                max = annotation.max();
+            }
+
+            @Override
+            public boolean isValid(
+                    String value,
+                    ConstraintValidatorContext context)
+            {
+                if (value == null)
+                {
+                    return false;
+                }
+
+                if (value.isBlank())
+                {
+                    return false;
+                }
+
+                int length = value.trim().length();
+
+                return length >= min && length <= max;
+            }
+        }
+
+        `initialize()`
+            ~~ Receives the Custom Annotation and reads
+               its configuration values.
+
+        Example:
+
+        @ValidEmployeeName(min = 2, max = 50)
+                        ↓
+                  initialize()
+                        ↓
+                  min = 2
+                  max = 50
+
+        Then:
+
+                  isValid()
+                      ↓
+              Check actual value
+                      ↓
+                true / false
+
+    __ __ __ __
+
+    ☐ 9. Field-Level Custom Validation
+
+        Used when the validation concerns one field.
+
+        Example:
+
+        @ValidEmployeeName
+        private String name;
+
+        Annotation:
+
+        @Target(ElementType.FIELD)
+
+        Validator:
+
+        ConstraintValidator<
+            ValidEmployeeName,
+            String
+        >
+
+        Flow:
+
+            Field
+              ↓
+            String
+              ↓
+            Validator
+              ↓
+            true / false
+
+    __ __ __ __
+
+    ☐ 10. Class-Level Custom Validation
+
+        Used when the validation depends on multiple
+        fields.
+
+        Example:
+
+            joiningDate must be before leavingDate.
+
+        @ValidEmployeeDates
+        public class EmployeeDTO
+        {
+            private LocalDate joiningDate;
+            private LocalDate leavingDate;
+        }
+
+        Annotation:
+
+        @Target(ElementType.TYPE)
+
+        Validator:
+
+        ConstraintValidator<
+            ValidEmployeeDates,
+            EmployeeDTO
+        >
+
+        Here the Validator receives the entire EmployeeDTO,
+        so it can compare multiple fields.
+
+            EmployeeDTO
+                 │
+                 ├── joiningDate
+                 │
+                 └── leavingDate
+                         ↓
+                      Validator
+                         ↓
+                    true / false
+
+    __ __ __ __
+
+    ☐ 11. Custom Validator Checklist
+
+        Whenever I want to create a Custom Validator:
+
+        ☐ Decide the validation rule.
+
+        ☐ Create the Custom Annotation.
+
+        ☐ Add:
+
+            @Constraint(
+                validatedBy = MyValidator.class
+            )
+
+        ☐ Add:
+
+            @Target(...)
+
+        ☐ Add:
+
+            @Retention(RetentionPolicy.RUNTIME)
+
+        ☐ Add:
+
+            message()
+
+        ☐ Add:
+
+            groups()
+
+            payload()
+
+        ☐ Create the Validator Class.
+
+        ☐ Implement:
+
+            ConstraintValidator<
+                MyAnnotation,
+                ValueType
+            >
+
+        ☐ Implement `initialize()`
+          if the annotation has configuration
+          such as min, max, pattern, etc.
+
+        ☐ Implement `isValid()`.
+
+        ☐ Put the actual validation logic
+          inside `isValid()`.
+
+        ☐ Apply the Custom Annotation to the DTO.
+
+        ☐ Use `@Valid` where validation
+          needs to be triggered.
+
+    __ __ __ __
+
+    ☐ Main Concept:
+
+        Custom Rule
+              ↓
+        Custom Annotation
+              ↓
+        @Constraint
+              ↓
+        Validator Class
+              ↓
+        initialize()
+              ↓
+        Read Configuration
+              ↓
+        isValid()
+              ↓
+        Actual Validation Logic
+              ↓
+          true / false
+
+    __ __ __ __
+
+    ☐ Formula to Remember:
+
+        Custom Rule
+              ↓
+        Custom Annotation
+              ↓
+        @Constraint
+              ↓
+        ConstraintValidator
+              ↓
+        initialize()    ← Configuration
+              ↓
+        isValid()       ← Validation Logic
+              ↓
+          true / false
+
+    __ __ __ __
+
+    ~~ In short:
+
+        Annotation
+            = Defines the Custom Constraint
+
+        @Constraint
+            = Connects the Constraint to the Validator
+
+        Validator
+            = Contains the Validation Logic
+
+        initialize()
+            = Reads Configuration from the Annotation
+
+        isValid()
+            = Checks whether the Actual Value is Valid
+
+        @Valid
+            = Triggers Validation

@@ -337,7 +337,7 @@ code:
 
     @Repository
     public interface Employee_Repository extends JpaRepository<Employee_Entity, Integer>
-    {
+    {                                                                           // Integer ~ for primary key
 
     }
 
@@ -361,7 +361,7 @@ code:
                     ↓
                    JPA
                     ↓
-                Database
+                 Database
 
 
     ☐ What is Hibernate?
@@ -452,7 +452,7 @@ code:
     import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
     import org.springframework.stereotype.Service;
 
-    import java.util.ArrayList;
+    import java.time.LocalDate;
     import java.util.List;
 
     @Service
@@ -488,28 +488,15 @@ code:
 
 
         // GET All Employees
-        public List<EmployeeDTO> getEmployees()
+        public List<Employee_Entity> getEmployees()
         {
             List<Employee_Entity> employees = employee_repository.findAll();
-            List<EmployeeDTO> employeeDTOList = new ArrayList<>();
 
-            // Convert every Entity into a DTO
-            for (Employee_Entity employee : employees)
-            {
-                EmployeeDTO dto = new EmployeeDTO(
-                        employee.getName(),
-                        employee.getEmail(),
-                        employee.getAge()
-                );
-
-                employeeDTOList.add(dto);
-            }
-
-            return employeeDTOList;
+            return employees;
         }
 
 
-        // CREATE Employee
+        // POST Employee    -->     {Create Employee}
         public EmployeeDTO createEmployee(EmployeeDTO inputEmployee)
         {
             // Convert DTO → Entity
@@ -571,8 +558,8 @@ code:
             */
         }
 
-
-        @GetMapping                     // Same as --> GET /employees
+        // GET /employees
+        @GetMapping
         public List<EmployeeDTO> getEmployees()
         {
             return employee_service.getEmployees();
@@ -583,7 +570,7 @@ code:
             */
         }
 
-
+        // POST /employees      -->     {Create Employee}
         @PostMapping
         public EmployeeDTO createEmployee(@RequestBody EmployeeDTO inputEmployee)
         {
@@ -605,23 +592,17 @@ code:
     POST http://localhost:5000/employees -> Body (raw)
                 ↓
     {
-        "id": 1,
         "name": "Argha",
-        "email": argha@gmail.com,
-        "age": 24,
-        "dateOfJoining": "2024-03-24",
-        "isActive": false
+        "email": "argha@gmail.com",
+        "age": 24
     }
 
     and,
 
     {
-        "id": 2,
         "name": "Dip",
-        "email": dip@gmail.com,
-        "age": 20,
-        "dateOfJoining": "2024-03-24",
-        "isActive": true
+        "email": "dip@gmail.com",
+        "age": 20
     }
 
 
@@ -644,24 +625,24 @@ code:
     Complete Flow:
 
              Client (Browser / Postman)
-                        ↓
-                Employee_Controller
-                        ↓
-                 Employee_Service
-                        ↓
-                Employee_Repository
-                        ↓
-                  JpaRepository
-                        ↓
-                    Hibernate
-                        ↓
+                          ↓
+                 Employee_Controller
+                          ↓
+                  Employee_Service
+                          ↓
+                 Employee_Repository
+                          ↓
+                    JpaRepository
+                          ↓
+                      Hibernate
+                          ↓
              Database (employees table)
-                        ↓
+                          ↓
        Employee_Entity / List<Employee_Entity>
-                        ↓
-          EmployeeDTO / List<EmployeeDTO>
-                        ↓
-             Jackson (JSON Converter)         ~~ is a highly efficient, multi-purpose data-processing library for Java,
-                        ↓                        most famously used as a JSON converter to serialize Java objects into JSON
-              JSON Response in Postman
+                          ↓
+           EmployeeDTO / List<EmployeeDTO>
+                          ↓
+               Jackson (JSON Converter)         ~~ is a highly efficient, multi-purpose data-processing library for Java,
+                          ↓                        most famously used as a JSON converter to serialize Java objects into JSON
+               JSON Response in Postman
 */

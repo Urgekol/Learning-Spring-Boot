@@ -1,50 +1,25 @@
 package com.urgekol.code_module1_Introduction.DTO;
 
+import com.urgekol.code_module1_Introduction.Validation.ValidCustomerName;
+import jakarta.validation.constraints.*;
+
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class EmployeeDTO
 {
+    @ValidCustomerName
     private String name;
+
+    @NotBlank(message = "Email cannot be blank")
+    @Email(message = "Invalid email format")
     private String email;
+
+    @NotNull(message = "Age is required")
+    @Min(value = 18, message = "Employee must be at least 18 years old")
+    @Max(value = 65, message = "Employee age cannot exceed 65")
     private Integer age;
-
-    public EmployeeDTO()
-    {
-
-    }
-
-    public EmployeeDTO(String name, String email, Integer age)
-    {
-        this.name = name;
-        this.email = email;
-        this.age = age;
-    }
-
-    public String getName()
-    {
-        return name;
-    }
-
-    public void setName(String name)
-    {
-        this.name = name;
-    }
-
-    public String getEmail()
-    {
-        return email;
-    }
-
-    public void setEmail(String email)
-    {
-        this.email = email;
-    }
-
-    public Integer getAge()
-    {
-        return age;
-    }
-
-    public void setAge(Integer age)
-    {
-        this.age = age;
-    }
 }

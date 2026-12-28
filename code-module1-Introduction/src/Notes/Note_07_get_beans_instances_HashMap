@@ -44,8 +44,7 @@ code:
     {
         private final Map<String, NotificationService> notificationServices;
 
-        public CodeModule1IntroductionApplication(
-                Map<String, NotificationService> notificationServices)
+        public CodeModule1IntroductionApplication(Map<String, NotificationService> notificationServices)
         {
             this.notificationServices = notificationServices;
         }
