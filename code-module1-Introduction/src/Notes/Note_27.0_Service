@@ -1,5 +1,4 @@
 
-
 ~~  Note-27: Spring Data JPA: Entity, Service, Repository, and Controller
 
     ☐ Project Structure:
@@ -36,7 +35,7 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -91,7 +90,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Entities/Employee_Entity
+/src/main/java/com/urgekol/code_module1_Introduction/Entities/Employee_Entity.java
 
 code:
     package com.urgekol.code_module1_Introduction.Entities;
@@ -102,10 +101,10 @@ code:
     import java.time.LocalDate;
 
     @Entity
-    @Getter                                                 → Generates getter methods.
-    @Setter                                                 → Generates setter methods.
-    @NoArgsConstructor                                      → Generates a no-argument constructor.
-    @AllArgsConstructor                                     → Generates a constructor with all fields.
+    @Getter                                                 // Generates getter methods.
+    @Setter                                                 // Generates setter methods.
+    @NoArgsConstructor                                      // Generates a no-argument constructor.
+    @AllArgsConstructor                                     // Generates a constructor with all fields.
     @Table(name = "employees")
     public class Employee_Entity
     {
@@ -181,6 +180,23 @@ code:
 /*
     Must use the dependency:
 
+    <!-- REST API. Spring Boot 4.x: use spring-boot-starter-webmvc instead -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+                ~~ Lets the app receive requests and send JSON.
+
+
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+                ~~ Gives JPA, Hibernate and JpaRepository.
+
+
     <dependency>
         <groupId>com.h2database</groupId>
         <artifactId>h2</artifactId>
@@ -204,7 +220,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Repository/Employee_Repository
+/src/main/java/com/urgekol/code_module1_Introduction/Repository/Employee_Repository.java
 
 code:
     package com.urgekol.code_module1_Introduction.Repository;
@@ -223,7 +239,7 @@ code:
 /*
     ☐ What is JPA?
 
-    ~~ JPA (Java Persistence API) is a set of rules (specifications)
+    ~~ JPA (Jakarta Persistence API, earlier Java Persistence API) is a set of rules (specifications)
        that defines how Java objects should be stored in a database
        and retrieved back from it.
 
@@ -320,7 +336,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Services/Employee_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Services/Employee_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Services;
@@ -353,13 +369,14 @@ code:
 
         public Employee_Entity createEmployee(Employee_Entity inputEmployee)
         {
+            inputEmployee.setId(null);          // The database gives the ID
             return employee_repository.save(inputEmployee);
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -425,14 +442,29 @@ code:
     server.port = 5000
     # The default port is 8080 if server.port is not specified.
 
+    # In-memory H2 database
+    spring.datasource.url=jdbc:h2:mem:employeedb
+
+    # Print the SQL made by Hibernate in the console
+    spring.jpa.show-sql=true
+
 
 /*
-    POST http://localhost:5000/employees -> Body (raw)
+    POST http://localhost:5000/employees -> Body (raw -> JSON)
                 ↓
+    {
+        "name": "Argha",
+        "email": "argha@gmail.com",
+        "age": 24,
+        "dateOfJoining": "2024-03-24",
+        "isActive": false
+    }
+                ↓
+    Response
     {
         "id": 1,
         "name": "Argha",
-        "email": argha@gmail.com,
+        "email": "argha@gmail.com",
         "age": 24,
         "dateOfJoining": "2024-03-24",
         "isActive": false
@@ -441,9 +473,18 @@ code:
     and,
 
     {
+        "name": "Dip",
+        "email": "dip@gmail.com",
+        "age": 20,
+        "dateOfJoining": "2024-03-24",
+        "isActive": true
+    }
+                ↓
+    Response
+    {
         "id": 2,
         "name": "Dip",
-        "email": dip@gmail.com,
+        "email": "dip@gmail.com",
         "age": 20,
         "dateOfJoining": "2024-03-24",
         "isActive": true
@@ -454,14 +495,20 @@ code:
                ↓
     [
         {
+            "id": 1,
             "name": "Argha",
             "email": "argha@gmail.com",
-            "age": 24
+            "age": 24,
+            "dateOfJoining": "2024-03-24",
+            "isActive": false
         },
         {
+            "id": 2,
             "name": "Dip",
-            "email": dip@gmail.com,
-            "age": 20
+            "email": "dip@gmail.com",
+            "age": 20,
+            "dateOfJoining": "2024-03-24",
+            "isActive": true
         }
     ]
 
@@ -488,3 +535,38 @@ code:
                     ↓                        most famously used as a JSON converter to serialize Java objects into JSON
           JSON Response in Postman
 */
+
+
+    ☐ Extra points:
+
+    1. Controller, Service, Repository ~ who does what
+
+        Controller   ->  receives the request and returns the response
+        Service      ->  business logic
+        Repository   ->  talks to the database
+
+
+    2. Constructor Injection
+
+        Spring creates the Service and gives it to the Controller.
+        We never write "new Employee_Service()".
+
+
+    3. Why is "id" not sent in POST?
+
+        The database creates the ID (@GeneratedValue).
+        setId(null) ignores any ID sent by the client.
+
+
+    4. What if the ID is not found?
+
+        GET /employees/99   ->  200 OK with an empty body  (orElse(null))
+
+        To answer 404 Not Found, write this in the Service:
+
+        return employee_repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Employee not found"));
+
+        import org.springframework.http.HttpStatus;
+        import org.springframework.web.server.ResponseStatusException;

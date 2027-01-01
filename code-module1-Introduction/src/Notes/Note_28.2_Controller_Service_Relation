@@ -1,5 +1,4 @@
 
-
 ~~  Note-28: Relation between Controller and Service (important concepts)
 
     ☐ Why do we create a Service layer?
@@ -16,10 +15,14 @@
 
        The real purpose is:
 
-            • Separation of Responsibility
-            • Code Reusability
-            • Easy Maintenance
-            • Easy Testing
+            • Separation of Responsibility → each class has its own job
+            • Code Reusability             → write once, use in many places
+            • Easy Maintenance             → change the code in one place
+            • Easy Testing                 → test the logic without sending
+                                             an HTTP request
+
+       Business logic means the rules and decisions of the application.
+       Example: "An employee must be at least 18 years old."
 
     __ __ __ __
 
@@ -36,7 +39,7 @@
 
             • Verify the employee's age.
             • Calculate the salary.
-            • Generate the employee ID.
+            • Generate the employee ID.   (usually done by the database)
             • Save data into the database.
             • Send a welcome email.
 
@@ -51,8 +54,9 @@
                ↓
             Service
 
-       The Controller's job is only to receive
-       the HTTP request and pass it to the Service.
+       The Controller's job is to receive the HTTP request,
+       pass it to the Service, and send back the response
+       (data + status code).
 
        Therefore, a Controller should contain
        very little logic.
@@ -60,10 +64,23 @@
 
     Example:
 
-        @PostMapping
-        public Employee createEmployee(...)
+        @RestController
+        @RequestMapping("/employees")
+        public class EmployeeController
         {
-            return employeeService.createEmployee(...);
+            private final EmployeeService employeeService;
+
+            // Constructor Injection: Spring gives the Service to the Controller
+            public EmployeeController(EmployeeService employeeService)
+            {
+                this.employeeService = employeeService;
+            }
+
+            @PostMapping
+            public EmployeeDTO createEmployee(@Valid @RequestBody EmployeeDTO employee)
+            {
+                return employeeService.createEmployee(employee);
+            }
         }
 
     Notice that the Controller does not decide
@@ -153,6 +170,40 @@
 
     only the Service changes.
 
+    ~~ Two kinds of checks:
+
+            Input check    → Is the data filled in and in the correct format?
+                             (@NotBlank, @Email, @Min with @Valid)
+
+            Business rule  → Is it allowed by the company?
+                             (written in the Service)
+
+       The age rule is a business rule. Written in the Service, it also
+       works when there is no Controller, for example in a Scheduler.
+       If the same rule is also on the DTO (@Min), change it there too.
+
+    Example:
+
+        @Service
+        public class EmployeeService
+        {
+            public EmployeeDTO createEmployee(EmployeeDTO employee)
+            {
+                if (employee.getAge() == null || employee.getAge() < 18)
+                {
+                    throw new IllegalArgumentException(
+                            "Employee must be at least 18 years old");
+                }
+
+                // convert to Entity, save, return DTO
+            }
+        }
+
+    ~~ @Service tells Spring: "create an object of this class and
+       give it to whoever needs it."
+    ~~ To return a proper status code such as 400 Bad Request,
+       handle this exception in a @RestControllerAdvice class.
+
     __ __ __ __
 
 
@@ -175,15 +226,18 @@
 
     Similarly,
 
-    a Kafka Consumer,
+    a Kafka Consumer  (receives messages from Kafka)
 
-    a RabbitMQ Consumer,
+    or a RabbitMQ Consumer  (receives messages from RabbitMQ)
 
-    or another Spring Boot project
-
-    can also call
+    inside the same application can also call
 
             EmployeeService
+
+    ~~ Another Spring Boot project is a separate application,
+       so it cannot directly call this Service.
+       It can call our REST API (which goes through a Controller),
+       or the Service code can be shared with it as a library.
 
     The Service works regardless of
     where the request comes from.
@@ -227,15 +281,23 @@
 
     Example:
 
-            EmployeeService
-                   ↓
-           ValidationService
-                   ↓
-            SalaryService
-                   ↓
-              Repository
-                   ↓
-          NotificationService
+                              EmployeeService
+                               (coordinator)
+                                     │
+          ┌──────────────┬───────────┼────────────┬─────────────────┐
+          ↓              ↓           ↓            ↓                 ↓
+     Validation       Salary      Employee    Notification       (and so on)
+      Service         Service    Repository     Service
+
+    EmployeeService calls them one by one, in order:
+
+            1. ValidationService    → checks the data
+            2. SalaryService        → calculates the salary
+            3. EmployeeRepository   → saves the employee
+            4. NotificationService  → informs the employee
+
+    Coordinator means: it decides who is called, and when.
+    ValidationService does not call SalaryService by itself.
 
     Each Service performs only one responsibility.
 
@@ -319,6 +381,10 @@
 
     one Controller communicates
     with multiple Services.
+
+    ~~ Another way: the Controller calls only ProductService, and
+       ProductService collects the stock and reviews from the other
+       Services. This keeps the Controller very simple.
 
 
     3.
@@ -446,14 +512,13 @@
                 ↓
              Database
 
-    How is one database row represented
-    inside Java?
+    Which Java class is used for a database table?
+    (One object = one row)
 
                 ↓
               Entity
 
-    What data should be exposed
-    to the client?
+    What data should the client send and receive?
 
                 ↓
                DTO
@@ -484,8 +549,10 @@
 
     Entity
        ↓
-    Represents one database table.
+    A Java class that represents one database table.
+    One object of that class represents one row.
 
     DTO
        ↓
-    Controls what data is sent to the client.
+    Carries data between the client and the application.
+    It controls what the client can send and what the client can see.

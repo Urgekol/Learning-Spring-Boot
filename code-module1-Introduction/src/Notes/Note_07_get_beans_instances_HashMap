@@ -1,5 +1,4 @@
 
-
 ~~  Note-7: Injecting All Bean Implementations Using Map
 
     ☐ Project Structure:
@@ -26,17 +25,15 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-    import java.util.HashMap;
     import java.util.Map;
 
     @SpringBootApplication
@@ -59,26 +56,37 @@ code:
         {
             notificationServices.forEach((beanName, notificationService) -> {
                 System.out.println(beanName + " --> "
-                        + notificationService.getClass().getSimpleName());
+                                    + notificationService.getClass().getSimpleName());
             });
         }
     }
 
     /*
-    	Why not HashMap used instead of Map?
+        Output:
+            email --> EmailNotificationService
+            sms --> SMSNotificationService
 
-    	~ We use "Map" instead of "HashMap" because it promotes loose coupling,
-    	  follows the "Dependency Inversion Principle", provides flexibility
-    	  to change implementations, and aligns with Spring's dependency
-    	  injection philosophy of programming to interfaces rather than
-    	  implementations.
+        ☐ Basic Words:
+            Map<String, NotificationService>   ~~ Spring puts ALL the beans of this type in it.
+                key   (String)                 ~~ bean name  ("email", "sms")
+                value (NotificationService)    ~~ the bean object
+
+        To use one bean:
+            notificationServices.get("sms").send("Hello World");    // SMS sending... Hello World
+
+        ☐ Why "Map" and not "HashMap"?
+
+        ~ Spring collects all the beans only when the type is "Map". If we write
+          "HashMap", Spring looks for one bean of type HashMap, finds none,
+          and the application does not start.
+
+        ~ "Map" is an interface, so it also gives loose coupling.
     */
 
 
-Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
 
-/Email_Notification_Service
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/EmailNotificationService.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -98,9 +106,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMSNotificationService.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -120,7 +126,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  -->  Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  -->  Interface
 
 code:
     package com.urgekol.code_module1_Introduction;

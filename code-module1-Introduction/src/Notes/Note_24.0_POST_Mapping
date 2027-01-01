@@ -1,4 +1,5 @@
-~~  Note-24: Demonstration of GET, and POST Mappings
+
+~~  Note-24: Demonstration of GET, POST and PUT Mappings
 
     ☐ Project Structure:
 
@@ -36,9 +37,25 @@
 
     __ __ __ __
 
+    ☐ Words used in this note:
+
+        @PathVariable    ~ takes a value from the URL path
+                           /employees/11          ->  employeeId = 11
+
+        @RequestParam    ~ takes a value from the URL after the "?"
+                           ?name=Argha            ->  name = "Argha"
+
+        @RequestBody     ~ takes the JSON sent in the request body and
+                           turns it into a Java object
+
+        DTO              ~ Data Transfer Object, a class that carries data
+                           between the client and the server
+
+    __ __ __ __
+
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -64,7 +81,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
 
 code:
     package com.urgekol.code_module1_Introduction.DTO;
@@ -163,7 +180,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -241,7 +258,7 @@ Directory source:
 
 code:
     spring.application.name=code-module1-Introduction
-    server.port = 5000
+    server.port=5000
     # The default port is 8080 if server.port is not specified.
 
 
@@ -292,7 +309,7 @@ code:
 
        POST http://localhost:5000/employees
                            ↓
-                       Body (raw)
+              Body (raw -> JSON)
 
     {
         "id": 1,
@@ -318,7 +335,7 @@ code:
 
        PUT http://localhost:5000/employees/10
                            ↓
-                  Body (raw)
+              Body (raw -> JSON)
 
     {
         "id": 1,
@@ -339,3 +356,62 @@ code:
         "isActive": true
     }
 */
+
+
+    ☐ Extra points:
+
+    1. How @RequestBody works
+
+        JSON  ->  new EmployeeDTO()  ->  setters fill the values
+
+        A field that is not sent stays null.
+
+
+    2. Sending JSON ~ the header is needed
+
+        curl -X POST http://localhost:5000/employees \
+             -H "Content-Type: application/json" \
+             -d '{"name":"Argha","age":24}'
+
+        Response:
+        {"id":null,"name":"Argha","email":null,"age":24,
+         "dateOfJoining":null,"isActive":null}
+
+        In Postman, choosing raw -> JSON adds the header for you.
+
+
+    3. PUT: the ID comes from the URL
+
+        URL says 10, body says 1  ->  response has 10
+        because the code passes employeeId, not employee.getId().
+
+
+    4. Nothing is saved yet
+
+        There is no database here. POST and PUT only send the data back.
+
+
+    5. Why /getNameAge is not read as an {employeeId}
+
+        A fixed path is matched before a {variable} path.
+
+
+    6. POST can answer 201 Created
+
+        Right now POST answers 200 OK. To answer 201:
+
+        @PostMapping
+        @ResponseStatus(HttpStatus.CREATED)
+        public EmployeeDTO createEmployee(@RequestBody EmployeeDTO employee)
+
+        (import org.springframework.http.HttpStatus;)
+
+
+    ☐ Common errors:
+
+        What you did                            Status
+        ------------------------------------    ---------------------------
+        GET /employees/abc                      400 Bad Request
+        Broken JSON in the body                 400 Bad Request
+        PUT /employees (no ID)                  405 Method Not Allowed
+        POST without Content-Type JSON          415 Unsupported Media Type

@@ -1,5 +1,4 @@
 
-
 ~~  Note-9: Purpose of @ConditionalOnBean(.....)
                          and
                        @ConditionalOnMissingBean(.....)
@@ -28,8 +27,22 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  @ConditionalOnBean(X.class)          ~~ Create this bean only if a bean of X is present.
+        ‣  @ConditionalOnMissingBean(X.class)   ~~ Create this bean only if a bean of X is NOT present.
+
+    | Note:
+        Here X is EmailServer. So only ONE of Email or SMS is created.
+        These two annotations depend on the order in which beans are registered,
+        so Spring recommends using them mainly in auto-configuration classes.
+        Here they are used on @Component classes only for learning.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -53,15 +66,13 @@ code:
     	@Override
     	public void run(String... args)
     	{
-    		notificationService.send("Hello World");
+    		notificationService.send("Hello World");    // Output: Email sending.... Hello World
     	}
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -84,9 +95,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -109,7 +118,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -121,7 +130,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/EmailServer
+/src/main/java/com/urgekol/code_module1_Introduction/EmailServer.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -152,4 +161,3 @@ code:
     spring.application.name=code-module1-Introduction
     server.port = 5000
     # the default port will be "8080" if we don't mention the "server.port"
-

@@ -1,5 +1,4 @@
 
-
 ~~  Note-5: Resolving Multiple Constructor Ambiguity Using @Autowired
 
     ☐ Project Structure:
@@ -25,7 +24,7 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -38,7 +37,7 @@ code:
     @SpringBootApplication
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
-        private final NotificationService notificationService;          // Spring creates: NotificationService notificationService = new NotificationService();
+        private NotificationService notificationService;                // No final here: the default constructor does not set it
         // Dependency Injection
 
         public CodeModule1IntroductionApplication()
@@ -60,20 +59,25 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending....Hello World
         }
     }
 
     /*
-        When multiple constructors exist, it is recommended to use @Autowired
-        to clearly indicate which constructor Spring should use for dependency injection.
+        When multiple constructors exist, use @Autowired to tell Spring which
+        constructor to use for dependency injection.
+
+        Without @Autowired here:
+            Spring uses the default constructor  -> notificationService stays null
+                                                 -> NullPointerException in run()
+
+        If there are multiple constructors, NO default constructor and no @Autowired,
+        the application does not start.
     */
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -87,26 +91,17 @@ code:
     public class Email_Notification_Service implements NotificationService
     {
         @Override
-        void send(String message)
+        public void send(String message)
         {
             System.out.println("Email sending...." + message);
         }
     }
 
-    /*
-        If a class contains multiple constructors, Spring cannot automatically determine
-        which constructor should be used for dependency injection.
-
-        The @Autowired annotation explicitly tells Spring which constructor to use.
-    */
-
 __ __ __ __
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -126,7 +121,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;

@@ -1,5 +1,4 @@
 
-
 ~~  Note-22: @PathVariable and @RequestParam with DTO Example
 
     ☐ Project Structure:
@@ -27,12 +26,11 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -54,7 +52,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
 
 code:
     package com.urgekol.code_module1_Introduction.DTO;
@@ -153,7 +151,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -180,7 +178,7 @@ code:
                     LocalDate.of(2024, 3, 24),
                     true
             );
-        }   // returns a JSON file as a JSON Object
+        }   // Spring (Jackson) converts the returned object into a JSON object
 
         @GetMapping("/employees")
         public String getAllEmployeesName(@RequestParam String name, Integer age)   // (@RequestParam String name, @RequestParam Integer age)
@@ -189,6 +187,8 @@ code:
         }
 
         // http://localhost:5000/employees?name=Argha&age=5
+        // name -> compulsory (has @RequestParam)
+        // age  -> optional (no annotation). /employees?name=Argha gives "age is: null"
     }
 
 

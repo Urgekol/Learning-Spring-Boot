@@ -1,5 +1,4 @@
 
-
 ~~  Note-14: Creating a REST API Using @RestController
 
     ☐ Project Structure:
@@ -23,13 +22,23 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        @RestController     ~~ Returns data (text / JSON) directly to the browser.
+                               It is @Controller + @ResponseBody.
+        @RequestMapping     ~~ Connects a URL to a method. Works for GET, POST, PUT, DELETE...
+        @GetMapping         ~~ Connects a URL to a method. Works only for GET.
+        @Value("${...}")    ~~ Reads a value from application.properties.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -51,14 +60,14 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/HomeController
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/HomeController.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
 
     import org.springframework.beans.factory.annotation.Value;
-    import org.springframework.web.bind.annotation.RestController;
     import org.springframework.web.bind.annotation.RequestMapping;
+    import org.springframework.web.bind.annotation.RestController;
 
     @RestController
     public class HomeController
@@ -67,12 +76,19 @@ code:
         private String appName;
 
 
-        @RequestMapping("/")        // Rest API ~ use @GetMapping("/")     or, @GetMapping(path = "/")     or, @GetMapping(value = "/")
+        @RequestMapping("/")        // or use @GetMapping("/"), @GetMapping(path = "/"), @GetMapping(value = "/")
         public String welcome()
         {
             return "Welcome to " + appName;
         }
     }
+
+
+/*
+    Must use the dependency:
+        spring-boot-starter-web     (Spring Boot 4: spring-boot-starter-webmvc)
+    Thymeleaf is not needed here, because we return data, not a page.
+*/
 
 
 Directory source:
@@ -82,3 +98,12 @@ code:
     spring.application.name=code-module1-Introduction
     server.port = 5000
     # the default port will be "8080" if we don't mention the "server.port"
+
+    __ __ __ __
+
+
+    /*
+        Browser  ->  http://localhost:5000/  ->  DispatcherServlet  ->  HomeController  ->  welcome()
+
+        Output:  Welcome to code-module1-Introduction
+    */

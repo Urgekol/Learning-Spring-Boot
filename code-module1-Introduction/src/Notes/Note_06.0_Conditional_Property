@@ -1,5 +1,4 @@
 
-
 ~~ Note-6: Using application.properties (@ConditionalOnProperty) to choose desired Bean using "notification.type"
 
     ☐ Project Structure:
@@ -25,8 +24,21 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  @ConditionalOnProperty  ~~ Create this bean only if the property matches.
+        ‣  name                    ~~ Which property to check.
+        ‣  havingValue             ~~ Which value it must have.
+        ‣  matchIfMissing = true   ~~ Create this bean also when the property is not written.
+
+        notification.type = email    ->  Email bean
+        notification.type = sms      ->  SMS bean
+        (line removed)               ->  Email bean
+        notification.type = push     ->  no bean, the application does not start
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -40,7 +52,7 @@ code:
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
         @Autowired
-        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
+        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new Email_Notification_Service();
         // Dependency Injection
 
         public static void main(String[] args)
@@ -51,15 +63,13 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending....Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -70,10 +80,10 @@ code:
 
     @Component
     @ConditionalOnProperty(
-            name = "notification.type",
-            havingValue = "email",
-            matchIfMissing = true           // matchIfMissing = true makes the bean the default if the specified property is missing.
-    )
+                            name = "notification.type",
+                            havingValue = "email",
+                            matchIfMissing = true           // matchIfMissing = true makes the bean the default if the specified property is missing.
+                          )
     public class Email_Notification_Service implements NotificationService
     {
         @Override
@@ -85,9 +95,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -98,9 +106,9 @@ code:
 
     @Component
     @ConditionalOnProperty(
-            name = "notification.type",
-            havingValue = "sms"
-    )
+                            name = "notification.type",
+                            havingValue = "sms"
+                          )
     public class SMS_Notification_Service implements NotificationService
     {
         @Override
@@ -112,7 +120,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -134,44 +142,44 @@ code:
     notification.type = email
 
 
-/*
-    Since "notification.type = email",
+    /*
+        Since "notification.type = email",
 
-    Spring creates only the Email_Notification_Service bean.
+        Spring creates only the Email_Notification_Service bean.
 
-    Therefore,
+        Therefore,
 
-    @Autowired
-    NotificationService notificationService;        ~ receives the Email_Notification_Service bean automatically.
-*/
+        @Autowired
+        NotificationService notificationService;        ~ receives the Email_Notification_Service bean automatically.
+    */
 
-__ __ __ __
+    __ __ __ __
 
-/*
-    if I write:
+    /*
+        if I write:
 
-    /src/main/resources/application.properties
+        /src/main/resources/application.properties
 
-    code:
+        code:
 
-        spring.application.name=code-module1-Introduction
-        server.port = 5000
-        # the default port will be "8080" if we don't mention the "server.port"
+            spring.application.name=code-module1-Introduction
+            server.port = 5000
+            # the default port will be "8080" if we don't mention the "server.port"
 
-        notification.type = email
+            notification.type = email
 
-        debug=true          --> Enables Spring Boot Debug Mode.
+            debug=true          --> Enables Spring Boot Debug Mode.
 
-                                During application startup, Spring prints the
-                                Condition Evaluation Report.
+                                    During application startup, Spring prints the
+                                    Condition Evaluation Report.
 
-                                This report shows:
+                                    This report shows:
 
-                                • Which auto-configurations were applied.
-                                • Which beans were created.
-                                • Which conditional beans were skipped.
-                                • Why each condition matched or did not match.
+                                    • Which auto-configurations were applied.
+                                    • Which conditional beans matched.
+                                    • Which conditional beans were skipped.
+                                    • Why each condition matched or did not match.
 
-                                It is mainly used for debugging Spring Boot's
-                                auto-configuration and conditional bean creation.
-*/
+                                    It is mainly used for debugging Spring Boot's
+                                    auto-configuration and conditional bean creation.
+    */

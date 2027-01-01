@@ -1,5 +1,4 @@
 
-
 ~~  Note-1: Introduction to Components, Beans, and the IoC Container
 
     ☐ Project Structure:
@@ -21,6 +20,17 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  Bean                  ~~ Object created automatically by Spring.
+        ‣  @Component            ~~ Helps to create a bean.
+        ‣  IoC Container         ~~ The place where Spring creates and keeps the beans.
+        ‣  Dependency Injection  ~~ Spring creates the object and gives it where we need it.
+                                 Like: Payment paymentObj = new Payment();   (but done by Spring)
+
+    __ __ __ __
+
+
     ☐ What is the use of the CommandLineRunner interface?
 
     ~~  "CommandLineRunner" is a Spring Boot interface that allows you to execute
@@ -28,7 +38,7 @@
         required beans have been created and dependency injection has been completed.
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -38,11 +48,11 @@ code:
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-    @SpringBootApplication
+    @SpringBootApplication                  // Also scans this package for @Component classes
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
         @Autowired
-        Payment paymentObj;		// Spring creates: Payment paymentObj = new Payment();
+        Payment paymentObj;    // Spring creates: Payment paymentObj = new Payment();
         // Dependency Injection
 
         public static void main(String[] args)
@@ -53,7 +63,7 @@ code:
         @Override
         public void run(String... args)
         {
-            paymentObj.paying();
+            paymentObj.paying();            // Output: Paying
         }
     }
 
@@ -68,8 +78,14 @@ code:
     */
 
 
+    __ __ __ __
+
+There are TWO ways to create a bean. Use any ONE of them for a class.
+
+●  Way 1: @Component
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Payment
+/src/main/java/com/urgekol/code_module1_Introduction/Payment.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -86,8 +102,10 @@ code:
     }
 
 
+●  Way 2: @Bean   (remove @Component from Payment before using this)
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/AppConfig
+/src/main/java/com/urgekol/code_module1_Introduction/AppConfig.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -97,11 +115,11 @@ code:
 
     // Configuration class used to define beans manually using @Bean methods.
 
-    @Configuration
+    // @Configuration               // Uncomment these two annotations for Way 2
     public class AppConfig
     {
-        @Bean
-        Payment paymentObj()
+        // @Bean
+        Payment paymentObj()        // Bean name: paymentObj
         {
             return new Payment();
         }
@@ -112,6 +130,8 @@ code:
         Normally, use either @Component or @Bean for the same class, not both.
         Using both creates two beans of the same type, which may cause ambiguity
         during dependency injection.
+        (In this program it still works, because the field name paymentObj
+        matches the @Bean method name.)
 
     __ __ __ __
 

@@ -1,5 +1,4 @@
 
-
 ~~  Note-5: Using constructor in the main class to create DI (Constructor Injection)
 
     ☐ Project Structure:
@@ -24,8 +23,23 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  Constructor Injection  ~~ Spring gives the object through the constructor.
+        ‣  final                  ~~ Once stored, it cannot be changed.
+        ‣  @Autowired             ~~ Not needed when the class has only one constructor.
+
+    ☐ Why constructor DI is more preferred:
+
+        i.   The object can be final.
+        ii.  The class cannot be created without the object it needs.
+        iii. Easy to test: we can pass a fake object in the constructor.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -37,13 +51,12 @@ code:
     @SpringBootApplication
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
-
-        private final NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
+        private final NotificationService notificationService;     // Spring passes the Email_Notification_Service object here
         // Dependency Injection
 
         public CodeModule1IntroductionApplication(NotificationService notificationService)
         {
-            this.notificationService = notificationService;		    // constructor DI is more preferred
+            this.notificationService = notificationService;        // constructor DI is more preferred
         }
 
         public static void main(String[] args)
@@ -54,15 +67,13 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending....Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -84,9 +95,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -106,7 +115,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  -->  Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -116,13 +125,13 @@ code:
         public void send(String message);
     }
 
-
 /*
     Spring performs the following steps:
 
-        1. Creates the Email_Notification_Service bean.
-        2. Creates CodeModule1IntroductionApplication.
+        1. Creates the beans (Email and SMS). @Primary makes Email the default.
+        2. Sees that the constructor of CodeModule1IntroductionApplication needs a NotificationService.
         3. Calls the constructor.
-        4. Passes the NotificationService bean to the constructor.
+        4. Passes the Email_Notification_Service bean to the constructor.
         5. Stores it in notificationService.
+        6. Calls run().
 */

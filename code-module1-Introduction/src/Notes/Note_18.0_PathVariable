@@ -1,5 +1,4 @@
 
-
 ~~  Note-18: What is @PathVariable?
 
     ☐ Definition:
@@ -32,12 +31,11 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -59,7 +57,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Basic_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Basic_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -82,7 +80,7 @@ code:
 /*
     The purpose of `@PathVariable` is to "capture dynamic values from the URL" and use them inside your Java method.
 
-    Without `@PathVariable`, your URL is fixed.
+    Without `@PathVariable`, the path of your URL is fixed.
 
     Example:
 
@@ -134,6 +132,18 @@ code:
             /student/1000
 
         Spring automatically extracts the value.
+
+    __ __ __ __
+
+
+    ☐ Remember:
+
+        • The name in {studentId} and the parameter name must be the same.
+          If they are different, write the name: @PathVariable("studentId") Integer id
+
+        • /student/abc   ->  400 Bad Request   (abc cannot become an Integer)
+
+        • /student       ->  404 Not Found     (no value given in the URL)
 */
 
 

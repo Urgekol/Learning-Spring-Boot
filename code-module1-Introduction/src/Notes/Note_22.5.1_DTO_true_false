@@ -1,6 +1,28 @@
 
-
 ~~  Note-22: Demonstration of "required = ..." in @RequestParam with DTO Example
+
+    ☐ Words used in this note:
+
+        @RequestParam        ~ takes a value from the URL after the "?"
+                               /employees?name=Argha   ->   name = "Argha"
+
+        @PathVariable        ~ takes a value from the URL path itself
+                               /employees/1            ->   employeeId = 1
+
+        required = true      ~ the value MUST be given (this is the default)
+
+        required = false     ~ the value can be skipped, then it becomes null
+
+        DTO                  ~ Data Transfer Object, a class that carries data
+                               between the client and the server
+
+        @RestController      ~ this class handles requests and returns data
+
+        @RequestMapping      ~ the common starting path for all methods
+
+        @GetMapping          ~ this method handles a GET request
+
+    __ __ __ __
 
     ☐ Project Structure:
 
@@ -27,17 +49,16 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-    @SpringBootApplication
+    @SpringBootApplication                              // Starting point of a Spring Boot app
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
         public static void main(String[] args)
@@ -48,13 +69,13 @@ code:
         @Override
         public void run(String... args)
         {
-
+            // Code written here runs once, after the app starts
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
 
 code:
     package com.urgekol.code_module1_Introduction.DTO;
@@ -89,6 +110,9 @@ code:
             this.dateOfJoining = dateOfJoining;
             this.isActive = isActive;
         }
+
+        // Getters read a value, Setters change a value.
+        // The getters are used to build the JSON response.
 
         public Integer getId()
         {
@@ -153,7 +177,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -167,6 +191,7 @@ code:
     @RequestMapping("/employees")
     public class Employee_Controller
     {
+        // GET /employees/{employeeId}
         @GetMapping("/{employeeId}")
         public EmployeeDTO getEmployee(@PathVariable Integer employeeId)
         {
@@ -178,17 +203,33 @@ code:
                     LocalDate.of(2024, 3, 24),
                     true
             );
-        }   // returns a JSON file as a JSON Object
+        }   // Spring converts the object into a JSON object
 
+        // GET /employees?name=...&age=...
         @GetMapping
-        public String getAllEmployeesName(@RequestParam String name,
-                                          @RequestParam (required = false) Integer age)
+        public String getAllEmployeesName(@RequestParam String name,                   // must be given
+                                          @RequestParam(required = false) Integer age) // can be skipped
         {
             return "Name is: " + name + ", Age is: " + age;
         }
 
         // http://localhost:5000/employees?name=Argha
     }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port=5000
+    # The default port is 8080 if server.port is not specified.
+
+    # Show the error message in the response (hidden by default)
+    # Spring Boot 3.x:
+    server.error.include-message=always
+    # Spring Boot 4.x (use this line instead):
+    # spring.web.error.include-message=always
 
 
 /*
@@ -226,5 +267,58 @@ code:
                             GET /employees
                                    ↓
                      HTTP Status: 400 Bad Request
-           Required request parameter 'name' is not present.
+                     (the required 'name' is missing)
+
+
+    or,
+
+                    GET /employees?name=Argha&age=abc
+                                   ↓
+                     HTTP Status: 400 Bad Request
+                     ("abc" cannot become an Integer)
+
+
+    or,
+
+                          GET /employees?name=
+                                   ↓
+                       Name is: , Age is: null
+                     (empty text still counts as given)
 */
+
+
+    ☐ Extra points:
+
+    1. Why Integer and not int?
+
+        @RequestParam(required = false) int age        // Wrong
+
+        int cannot hold null. If age is skipped, you get
+        500 Internal Server Error. Use Integer.
+
+
+    2. defaultValue ~ the value used when nothing is given
+
+        @RequestParam(defaultValue = "18") Integer age
+
+        GET /employees?name=Argha
+        -> Name is: Argha, Age is: 18
+
+        With defaultValue, the parameter is automatically not required.
+
+
+    3. Different name in the URL
+
+        @RequestParam("empName") String name
+
+        GET /employees?empName=Argha
+
+
+    ☐ Summary:
+
+        Written as                     If the value is missing
+        ---------------------------    ------------------------
+        @RequestParam                  400 Bad Request
+        required = false (Integer)     null
+        required = false (int)         500 Internal Server Error
+        defaultValue = "18"            18

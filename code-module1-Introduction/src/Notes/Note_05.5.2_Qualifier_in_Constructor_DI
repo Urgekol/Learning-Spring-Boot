@@ -1,5 +1,4 @@
 
-
 ~~  Note-5: Using constructor in the main class to create DI
 
     ☐ Project Structure:
@@ -24,8 +23,17 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  Constructor Injection  ~~ Spring gives the object through the constructor.
+        ‣  @Qualifier("email")    ~~ Written before the constructor parameter. Says "give me the email bean".
+        ‣  final                  ~~ Once stored, it cannot be changed.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -38,14 +46,13 @@ code:
     @SpringBootApplication
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
-
-        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
+        private final NotificationService notificationService;     // Spring passes the Email_Notification_Service object here
         // Dependency Injection
 
         public CodeModule1IntroductionApplication(@Qualifier("email")
                                                   NotificationService notificationService)
         {
-            this.notificationService=notificationService;		// constructor DI is more preferred
+            this.notificationService = notificationService;        // constructor DI is more preferred
         }
 
         public static void main(String[] args)
@@ -56,21 +63,18 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending....Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
 
     import com.urgekol.code_module1_Introduction.NotificationService;
-    import org.springframework.context.annotation.Primary;
     import org.springframework.stereotype.Component;
 
     @Component("email")
@@ -85,9 +89,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -107,7 +109,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;

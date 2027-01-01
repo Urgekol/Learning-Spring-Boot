@@ -1,0 +1,656 @@
+~~ Note-32: Custom Annotation for name Validation and Validator
+
+    ☐ Project Structure:
+
+        CodeModule1Introduction
+        │
+        ├── src
+        │   ├── main
+        │   │   ├── java
+        │   │   │   └── com
+        │   │   │       └── urgekol
+        │   │   │           └── code_module1_Introduction
+        │   │   │               │
+        │   │   │               ├── CodeModule1IntroductionApplication.java
+        │   │   │               │
+        │   │   │               ├── Controller
+        │   │   │               │      └── Employee_Controller.java
+        │   │   │               │
+        │   │   │               ├── DTO
+        │   │   │               │      └── EmployeeDTO.java
+        │   │   │               │
+        │   │   │               ├── Services
+        │   │   │               │      └── Employee_Service.java
+        │   │   │               │
+        │   │   │               ├── Entities
+        │   │   │               │      └── Employee_Entity.java
+        │   │   │               │
+        │   │   │               ├── Repository
+        │   │   │               │      └── Employee_Repository.java
+        │   │   │               │
+        │   │   │               ├── Validation
+        │   │   │               │      ├── ValidEmployeeName.java
+        │   │   │               │      └── ValidEmployeeNameValidator.java
+        │   │   │               │
+        │   │   │               └── Global_Exception
+        │   │   │                      ├── EmployeeNotFoundException.java
+        │   │   │                      └── GlobalExceptionHandler.java
+        │   │   │
+        │   │   └── resources
+        │   │          └── application.properties
+        │   │
+        │   └── ...
+        │
+        └── pom.xml
+
+        Request flow:
+
+            Client -> Controller -> Service -> Repository -> Database
+                          │            │
+                          │            └── throws EmployeeNotFoundException
+                          │
+                          └── @Valid runs the validation rules
+
+            Exception -> GlobalExceptionHandler -> error message + status code
+
+    __ __ __ __
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.boot.CommandLineRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+
+        @Override
+        public void run(String... args)
+        {
+                                            // Code written here runs once after startup
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Entities/Employee_Entity.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Entities;
+
+    import jakarta.persistence.*;
+    import lombok.*;
+
+    import java.time.LocalDate;
+
+    @Entity
+    @Data                                                   // Generates Getters, Setters, toString(), equals(), and hashCode()
+    @NoArgsConstructor                                      // Generates a No-argument Constructor.
+    @AllArgsConstructor                                     // Generates a Constructor with all fields.
+    @Table(name = "employees")
+    public class Employee_Entity
+    {
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY) // Database creates the ID
+        private Integer id;                                 // Primary Key
+
+        private String name;
+        private String email;
+        private Integer age;
+        private LocalDate dateOfJoining;
+        private Boolean isActive;
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
+
+code:
+    package com.urgekol.code_module1_Introduction.DTO;
+
+    import com.urgekol.code_module1_Introduction.Validation.ValidEmployeeName;
+    import jakarta.validation.constraints.*;
+
+    import lombok.*;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public class EmployeeDTO                                    // Used for requests and responses
+    {
+        private Integer id;                                     // Database creates it
+
+        @NotBlank(message = "Name cannot be blank")
+        @ValidEmployeeName                                      // Our custom annotation
+        private String name;
+
+        @NotBlank(message = "Email cannot be blank")
+        @Email(message = "Invalid email format")
+        private String email;
+
+        @NotNull(message = "Age is required")
+        @Min(value = 18, message = "Employee must be at least 18 years old")
+        @Max(value = 65, message = "Employee age cannot exceed 65")
+        private Integer age;
+    }
+
+__ __ __ __
+
+CUSTOM ANNOTATION AND VALIDATOR
+
+    A custom constraint has two parts:
+
+        1. The annotation  -> WHAT the rule is called and its settings
+        2. The validator   -> HOW the rule is checked
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Validation/ValidEmployeeName.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Validation;
+
+    import jakarta.validation.Constraint;
+    import jakarta.validation.Payload;
+
+    import java.lang.annotation.*;
+
+    @Documented                                                     // Shows in Javadoc
+    @Constraint(validatedBy = ValidEmployeeNameValidator.class)     // Connects the validator
+    @Target(ElementType.FIELD)                                      // Can be used on fields
+    @Retention(RetentionPolicy.RUNTIME)                             // Available while the app runs
+    public @interface ValidEmployeeName
+    {
+
+        String message() default "Employee name must be between {min} and {max} characters";
+
+        Class<?>[] groups() default {};                     // Compulsory
+
+        Class<? extends Payload>[] payload() default {};    // Compulsory
+
+        int min() default 2;
+
+        int max() default 50;
+    }
+
+
+USE OF THE default KEYWORD
+
+    ☐ "default" gives a value to an annotation setting, which is used
+       when we do not write that setting ourselves.
+
+        @ValidEmployeeName                         ~~ min = 2,  max = 50   (default values)
+        @ValidEmployeeName(min = 3)                ~~ min = 3,  max = 50
+        @ValidEmployeeName(min = 3, max = 30)      ~~ min = 3,  max = 30
+        @ValidEmployeeName(message = "Wrong name") ~~ our own message
+
+    ☐ Without "default", we must write the setting every time:
+
+        int min();           ~~ @ValidEmployeeName gives a compile error
+        int min() default 2; ~~ @ValidEmployeeName works
+
+    ☐ message()  -> default error message
+      groups()   -> default {}  (no group)
+      payload()  -> default {}  (no extra information)
+      min()      -> default 2
+      max()      -> default 50
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Validation/ValidEmployeeNameValidator.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Validation;
+
+    import jakarta.validation.ConstraintValidator;
+    import jakarta.validation.ConstraintValidatorContext;
+
+    public class ValidEmployeeNameValidator
+            implements ConstraintValidator<ValidEmployeeName, String>
+    {
+
+        private int min;
+        private int max;
+
+        @Override
+        public void initialize(ValidEmployeeName annotation)    // Reads min and max
+        {
+            min = annotation.min();
+            max = annotation.max();
+        }
+
+        @Override
+        public boolean isValid(String value, ConstraintValidatorContext context)
+        {
+
+            if (value == null)
+            {
+                return true;                                // @NotBlank checks this
+            }
+
+            int length = value.trim().length();             // Blank name gives 0
+
+            return length >= min && length <= max;
+        }
+    }
+
+
+/*
+    Must use the dependency:
+
+    spring-boot-starter-web          ~~ For REST APIs  (Spring Boot 4: spring-boot-starter-webmvc)
+    spring-boot-starter-data-jpa     ~~ For JpaRepository and @Entity
+    spring-boot-starter-validation   ~~ For @Valid and our custom annotation
+
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+    </dependency>
+
+                ~~ It is mainly used for learning, testing,
+                   and developing Spring Boot applications because
+                   it does not require installing a separate
+                   database server like MySQL or PostgreSQL.
+
+
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+    </dependency>
+
+            ~~ Instead of manually writing constructors, getters, setters, equals(),
+               hashCode(), and toString(), you simply add Lombok annotations, and
+               Lombok generates them automatically.
+*/
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Repository/Employee_Repository.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Repository;
+
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import org.springframework.data.jpa.repository.JpaRepository;
+    import org.springframework.stereotype.Repository;
+
+    @Repository
+    public interface Employee_Repository extends JpaRepository<Employee_Entity, Integer>
+    {                                                                           // Integer ~ for primary key
+
+    }
+
+
+    __ __ __ __
+
+EXCEPTION HANDLING (ID not found)
+
+    Service throws the exception -> GlobalExceptionHandler catches it -> sends the status code
+
+        200 OK            ~~ GET, PUT, PATCH, DELETE worked
+        201 Created       ~~ POST created an employee
+        400 Bad Request   ~~ Wrong data, or ID like /employees/abc
+        404 Not Found     ~~ Employee with this ID does not exist
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Global_Exception/EmployeeNotFoundException.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Global_Exception;
+
+    public class EmployeeNotFoundException extends RuntimeException     // Our own exception
+    {
+        public EmployeeNotFoundException(Integer employeeId)
+        {
+            super("Employee with ID " + employeeId + " not found");
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Global_Exception/GlobalExceptionHandler.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Global_Exception;
+
+    import org.springframework.http.HttpStatus;
+    import org.springframework.http.ResponseEntity;
+    import org.springframework.validation.BindingResult;
+    import org.springframework.validation.FieldError;
+    import org.springframework.web.bind.MethodArgumentNotValidException;
+    import org.springframework.web.bind.annotation.*;
+
+    import java.util.List;
+
+    @RestControllerAdvice                                   // Watches all controllers for exceptions
+    public class GlobalExceptionHandler
+    {
+        // ID not found
+        @ExceptionHandler(EmployeeNotFoundException.class)
+        public ResponseEntity<String> handleNotFound(EmployeeNotFoundException ex)
+        {
+            String message = ex.getMessage();               // The message we wrote in the exception
+
+            HttpStatus status = HttpStatus.NOT_FOUND;       // 404
+
+            return new ResponseEntity<>(message, status);   // What to say + which code
+        }
+
+        // Validation failed
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<String> handleValidation(MethodArgumentNotValidException ex)
+        {
+            BindingResult result = ex.getBindingResult();       // Result of the checking
+
+            List<FieldError> errors = result.getFieldErrors();  // List of wrong fields
+
+            String message = "";                                // Start with empty text
+
+            for (FieldError error : errors)                     // One wrong field at a time
+            {
+                String field = error.getField();                // Example: role
+
+                String reason = error.getDefaultMessage();      // Example: Role must be USER or ADMIN
+
+                message = message + field + " : " + reason + "\n";
+            }
+
+            HttpStatus status = HttpStatus.BAD_REQUEST;         // 400
+
+            return new ResponseEntity<>(message, status);
+        }
+    }
+
+
+__ __ __ __
+
+WORKING: VALIDATION, VALIDATOR, EXCEPTION AND GLOBAL EXCEPTION HANDLER
+
+    ☐ Validation  -> the rule written on the field    (@ValidEmployeeName)
+    ☐ Validator   -> checks the rule, true or false   (ValidEmployeeNameValidator)
+    ☐ Exception   -> says something went wrong
+    ☐ Handler     -> catches the exception and replies (GlobalExceptionHandler)
+
+
+    1. Wrong name (POST or PUT)
+
+        @Valid                                          ~~ starts the checking
+          -> @ValidEmployeeName                         ~~ the rule
+          -> @Constraint(validatedBy = ...)             ~~ finds the validator
+          -> initialize()                               ~~ reads min and max (done once)
+          -> isValid() returns false
+          -> Spring throws MethodArgumentNotValidException
+          -> @ExceptionHandler(MethodArgumentNotValidException.class)
+          -> 400 Bad Request
+
+        Response:
+            { "name": "Employee name must be between 2 and 50 characters" }
+
+
+    2. ID not found (GET, PUT, PATCH, DELETE)
+
+        Service -> findEmployee(id)
+          -> findById(id) is empty
+          -> throws EmployeeNotFoundException           ~~ our own exception
+          -> @ExceptionHandler(EmployeeNotFoundException.class)
+          -> 404 Not Found
+
+        Response:
+            Employee with ID 100 not found
+
+
+    ☐ Difference:
+
+        MethodArgumentNotValidException  ~~ already exists, Spring throws it
+        EmployeeNotFoundException        ~~ we create it, we throw it
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Services/Employee_Service.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Services;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import com.urgekol.code_module1_Introduction.Global_Exception.EmployeeNotFoundException;
+    import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
+    import org.springframework.stereotype.Service;
+
+    import java.time.LocalDate;
+    import java.util.ArrayList;
+    import java.util.List;
+
+    @Service
+    public class Employee_Service
+    {
+        private final Employee_Repository employee_repository;
+
+        // Constructor Injection
+        public Employee_Service(Employee_Repository employee_repository)
+        {
+            this.employee_repository = employee_repository;
+        }
+
+        // GET employee by ID
+        public EmployeeDTO getEmployeeById(Integer id)
+        {
+            Employee_Entity employee = findEmployee(id);
+
+            return convertToDTO(employee);
+        }
+
+        // GET All employees
+        public List<EmployeeDTO> getEmployees()
+        {
+            List<Employee_Entity> employees = employee_repository.findAll();    // All rows from database
+
+            List<EmployeeDTO> employeeDTOs = new ArrayList<>();                // Empty list
+
+            for (Employee_Entity employee : employees)                         // One by one
+            {
+                EmployeeDTO employeeDTO = convertToDTO(employee);              // Entity → DTO
+
+                employeeDTOs.add(employeeDTO);                                 // Add to the list
+            }
+
+            return employeeDTOs;
+        }
+
+        // POST Employee    -->     {Create Employee}
+        public EmployeeDTO createEmployee(EmployeeDTO inputEmployee)
+        {
+            // Convert DTO → Entity
+            Employee_Entity employee = convertToEntity(inputEmployee);
+
+            Employee_Entity savedEmployee = employee_repository.save(employee);
+
+            // Convert Entity → DTO
+            return convertToDTO(savedEmployee);
+        }
+
+        // PUT employee with specific ID    -->     {Replace/Update Employee, IF not PRESENT then 404}
+        public EmployeeDTO updateEmployeeId(Integer employeeId, EmployeeDTO employeeDTO)
+        {
+            Employee_Entity employee = findEmployee(employeeId);
+
+            employee.setName(employeeDTO.getName());
+            employee.setEmail(employeeDTO.getEmail());
+            employee.setAge(employeeDTO.getAge());
+
+            return convertToDTO(employee_repository.save(employee));
+        }
+
+        // PATCH employee with specific ID
+        public EmployeeDTO patchEmployee(Integer employeeId, EmployeeDTO employeeDTO)
+        {
+            Employee_Entity employee = findEmployee(employeeId);
+
+            if (employeeDTO.getName() != null)
+            {
+                employee.setName(employeeDTO.getName());
+            }
+
+            if (employeeDTO.getEmail() != null)
+            {
+                employee.setEmail(employeeDTO.getEmail());
+            }
+
+            if (employeeDTO.getAge() != null)
+            {
+                employee.setAge(employeeDTO.getAge());
+            }
+
+            Employee_Entity savedEmployee =
+                            employee_repository.save(employee);
+
+            return convertToDTO(savedEmployee);
+        }
+
+        // DELETE employee with specific ID
+        public void deleteEmployee(Integer employeeId)
+        {
+            Employee_Entity employee = findEmployee(employeeId);
+
+            employee_repository.delete(employee);
+        }
+
+        // Helper Methods
+
+        // Finds the employee, or throws the exception
+        private Employee_Entity findEmployee(Integer id)
+        {
+            return employee_repository.findById(id)
+                    .orElseThrow(() -> new EmployeeNotFoundException(id));
+        }
+
+        // Converts Entity -> DTO
+        private EmployeeDTO convertToDTO(Employee_Entity employee)
+        {
+            return new EmployeeDTO(
+                    employee.getId(),
+                    employee.getName(),
+                    employee.getEmail(),
+                    employee.getAge()
+            );
+        }
+
+        // Converts DTO -> Entity
+        private Employee_Entity convertToEntity(EmployeeDTO dto)
+        {
+            Employee_Entity employee = new Employee_Entity();
+
+            employee.setName(dto.getName());
+            employee.setAge(dto.getAge());
+            employee.setEmail(dto.getEmail());
+
+            employee.setDateOfJoining(LocalDate.now());
+            employee.setIsActive(true);
+
+            return employee;
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Services.Employee_Service;
+    import jakarta.validation.Valid;
+    import org.springframework.http.HttpStatus;
+    import org.springframework.http.ResponseEntity;
+    import org.springframework.web.bind.annotation.*;
+
+    import java.util.List;
+
+    @RestController
+    @RequestMapping("/employees")
+    public class Employee_Controller
+    {
+        private final Employee_Service employee_service;
+
+        // Constructor Injection
+        public Employee_Controller(Employee_Service employee_service)
+        {
+            this.employee_service = employee_service;
+        }
+
+        // GET /employees/{employeeId}
+        @GetMapping("/{employeeId}")
+        public EmployeeDTO getEmployeeById(@PathVariable Integer employeeId)
+        {
+            return employee_service.getEmployeeById(employeeId);
+        }
+
+        // GET /employees
+        @GetMapping
+        public List<EmployeeDTO> getEmployees()
+        {
+            return employee_service.getEmployees();
+
+            /*
+                SELECT *
+                FROM employees;
+            */
+        }
+
+        // POST /employees
+        @PostMapping
+        public ResponseEntity<EmployeeDTO> createEmployee(@Valid
+                                                          @RequestBody EmployeeDTO inputEmployee)
+        {
+            EmployeeDTO employee = employee_service.createEmployee(inputEmployee);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(employee);    // 201
+        }
+
+        // PUT /employees/{employeeId}
+        @PutMapping("/{employeeId}")
+        public EmployeeDTO updateEmployeeId(@PathVariable Integer employeeId,
+                                            @Valid @RequestBody EmployeeDTO employeeDTO)
+        {
+            return employee_service.updateEmployeeId(employeeId, employeeDTO);
+        }
+
+        // PATCH /employees/{employeeId}
+        @PatchMapping("/{employeeId}")
+        public EmployeeDTO patchEmployee(@PathVariable Integer employeeId,
+                                         @RequestBody EmployeeDTO employeeDTO)   // No @Valid: only some fields are sent
+        {
+            return employee_service.patchEmployee(employeeId, employeeDTO);
+        }
+
+        // DELETE /employees/{employeeId}
+        @DeleteMapping("/{employeeId}")
+        public ResponseEntity<String> deleteEmployeeId(@PathVariable Integer employeeId)
+        {
+            employee_service.deleteEmployee(employeeId);
+
+            return ResponseEntity.ok("Employee Deleted Successfully");
+        }
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port = 5000
+    # The default port is 8080 if server.port is not specified.

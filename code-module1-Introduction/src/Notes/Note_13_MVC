@@ -1,5 +1,4 @@
 
-
 ~~  Note-13: Created first controller using @Controller and @GetMapping() / @RequestMapping()
 
     ☐ Project Structure:
@@ -25,13 +24,23 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        @Controller         ~~ Handles browser requests and returns a page (view).
+        @RestController     ~~ Returns data (text / JSON), not a page. Used for REST APIs.
+        @RequestMapping     ~~ Connects a URL to a method. Works for GET, POST, PUT, DELETE...
+        @GetMapping         ~~ Connects a URL to a method. Works only for GET.
+        @Value("${...}")    ~~ Reads a value from application.properties.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -53,7 +62,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/HomeController
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/HomeController.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -69,16 +78,17 @@ code:
         private String appName;
 
 
-        @RequestMapping("/")        // Rest API ~ use @GetMapping("/")     or, @GetMapping(path = "/")     or, @GetMapping(value = "/")
+        @RequestMapping("/")        // or use @GetMapping("/"), @GetMapping(path = "/"), @GetMapping(value = "/")
         public String home()
         {
             System.out.println("HomeController mapping is active at " + appName);
 
-            return "index";         // Due to the thymeleaf, don't have to write "index.html"
-        }                           // "index" ~ Spring-boot treats it as a view name, and the View Resolver searches for:
-                                                                                           "src/main/resources/templates/index.html"
-                                                                                            and renders that page.
+            return "index";         // Due to thymeleaf, we don't have to write "index.html"
+        }
+        // "index" ~ Spring Boot treats it as a view name, and the View Resolver searches for
+        // "src/main/resources/templates/index.html" and renders that page.
     }
+
 
 /*
     Must use the dependency:
@@ -87,6 +97,9 @@ code:
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-thymeleaf</artifactId>
     </dependency>
+
+    Also needed for web pages:
+        spring-boot-starter-web     (Spring Boot 4: spring-boot-starter-webmvc)
 */
 
 
@@ -101,6 +114,18 @@ code:
 
 Directory source:
 /src/main/resources/templates/index.html
+
+code:
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Home</title>
+    </head>
+    <body>
+        <h1>Hello World</h1>
+    </body>
+    </html>
 
 __ __ __ __
 

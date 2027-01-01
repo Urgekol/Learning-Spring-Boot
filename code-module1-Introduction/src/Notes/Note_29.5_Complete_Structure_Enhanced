@@ -1,5 +1,4 @@
 
-
 ~~  Note-29: Complete Structure using DTO, Entity, Service, Repository, and Controller
 
     ☐ Project Structure:
@@ -44,22 +43,15 @@ Directory source:
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-    @SpringBootApplication
-    public class CodeModule1IntroductionApplication implements CommandLineRunner
+    @SpringBootApplication      // starting point: Spring finds all the other classes from here
+    public class CodeModule1IntroductionApplication
     {
         public static void main(String[] args)
         {
             SpringApplication.run(CodeModule1IntroductionApplication.class, args);
-        }
-
-        @Override
-        public void run(String... args)
-        {
-
         }
     }
 
@@ -68,7 +60,7 @@ code:
 
     ~~ Think of an Entity as the blueprint of a database table.
 
-       When you create an Entity class, you are telling Spring:
+    ~~ When you create an Entity class, you are telling JPA (Hibernate):
 
             "This class represents a table in my database."
 
@@ -106,6 +98,7 @@ code:
 
     @Entity
     @Data                                                   // Generates Getters, Setters, toString(), equals(), and hashCode()
+                                                            // Fine here. With related tables, prefer @Getter and @Setter.
     @NoArgsConstructor                                      // Generates a No-argument Constructor.
     @AllArgsConstructor                                     // Generates a Constructor with all fields.
     @Table(name = "employees")
@@ -264,11 +257,25 @@ code:
 
 
 /*
-    Must use the dependency:
+    Must use the dependencies:
+
+    <!-- REST API: @RestController, @GetMapping, JSON -->
+    <!-- Spring Boot 4.x: use spring-boot-starter-webmvc -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- @Entity, JpaRepository, Hibernate -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
 
     <dependency>
         <groupId>com.h2database</groupId>
         <artifactId>h2</artifactId>
+        <scope>runtime</scope>
     </dependency>
 
                 ~~ It is mainly used for learning, testing,
@@ -280,6 +287,7 @@ code:
     <dependency>
         <groupId>org.projectlombok</groupId>
         <artifactId>lombok</artifactId>
+        <optional>true</optional>
     </dependency>
 
             ~~ Instead of manually writing constructors, getters, setters, equals(),
@@ -308,7 +316,8 @@ code:
 /*
     ☐ What is JPA?
 
-    ~~ JPA (Java Persistence API) is a set of rules (specifications)
+    ~~ JPA (Jakarta Persistence API, earlier called Java Persistence API)
+       is a set of rules (specifications)
        that defines how Java objects should be stored in a database
        and retrieved back from it.
 
@@ -346,8 +355,8 @@ code:
 
             employee_repository.save(employee);
 
-       automatically generates an INSERT or UPDATE query
-       depending on whether the record already exists.
+       automatically generates an INSERT query for a new employee (no id yet),
+       or an UPDATE query for an employee that already exists.
 
     Simply put,
 
@@ -445,6 +454,9 @@ code:
         }
 
         // GET All Employees
+        // Returns Entities, so the Client sees every field (id, dateOfJoining, isActive too).
+        // To show only name, email and age, return List<EmployeeDTO> instead:
+        //      return employee_repository.findAll().stream().map(this::convertToDTO).toList();
         public List<Employee_Entity> getEmployees()
         {
             List<Employee_Entity> employees = employee_repository.findAll();
@@ -452,7 +464,7 @@ code:
             return employees;
         }
 
-        // POST /employee    -->     {Create Employee}
+        // POST /employees    -->     {Create Employee}
         public EmployeeDTO createEmployee(EmployeeDTO inputEmployee)
         {
             // Convert DTO → Entity
@@ -501,7 +513,10 @@ code:
     package com.urgekol.code_module1_Introduction.Controller;
 
     import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
     import com.urgekol.code_module1_Introduction.Services.Employee_Service;
+    import org.springframework.http.HttpStatus;
+    import org.springframework.http.ResponseEntity;
     import org.springframework.web.bind.annotation.*;
 
     import java.util.List;
@@ -595,6 +610,7 @@ code:
             "name": "Argha",
             "email": "argha@gmail.com",
             "age": 24,
+            "dateOfJoining": "2026-08-15",
             "isActive": true
         },
         {
@@ -628,7 +644,7 @@ code:
                           ↓
            EmployeeDTO / List<EmployeeDTO>
                           ↓
-               Jackson (JSON Converter)         ~~ is a highly efficient, multi-purpose data-processing library for Java,
-                          ↓                        most famously used as a JSON converter to serialize Java objects into JSON
+               Jackson (JSON Converter)         ~~ a library that converts Java objects into JSON,
+                          ↓                        and JSON into Java objects (for @RequestBody)
                JSON Response in Postman
 */

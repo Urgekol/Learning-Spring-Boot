@@ -1,6 +1,28 @@
 
-
 ~~  Note-28: Defining and the usage of all the components used (Client, Controller, Service, Repository, Entity, and DTO)
+
+    ☐ Client
+
+    ~~ Think of the Client as the Customer.
+
+        The Client is whoever sends a request to our application.
+
+            • Browser
+            • Mobile App
+            • Postman
+            • Another application
+
+        The Client sends an HTTP request
+        and receives an HTTP response.
+
+        Example
+
+            GET /employees      → "Give me all employees."
+            POST /employees     → "Create a new employee."
+
+
+    __ __ __ __
+
 
     ☐ Controller
 
@@ -133,6 +155,104 @@
     __ __ __ __
 
 
+    ☐ Repository
+
+    ~~ Think of the Repository as the Store Keeper of the restaurant.
+
+        The Chef (Service) needs rice.
+
+        The Chef does not search the store room.
+        The Chef asks the Store Keeper.
+
+        A Repository is the part that saves data into
+        the database and fetches data from it.
+
+        Example
+
+            public interface Employee_Repository
+                    extends JpaRepository<Employee_Entity, Integer>
+            {
+            }
+
+        Employee_Entity → which table to work with.
+        Integer         → type of the primary key (id).
+
+        Spring gives us these methods without writing SQL:
+
+            ✔ save()        → add or update
+            ✔ findById()    → get one employee
+            ✔ findAll()     → get all employees
+            ✔ delete()      → remove an employee
+
+
+    __ __ __ __
+
+
+    ☐ Entity
+
+    ~~ Think of the Entity as the format of the store register.
+
+        It says which details are written for every employee.
+
+        An Entity is a Java class that represents
+        one database table.
+
+            Class  → Table
+            Field  → Column
+            Object → Row
+
+        Example
+
+            @Entity
+            @Table(name = "employees")
+            public class Employee_Entity
+            {
+                @Id
+                @GeneratedValue(strategy = GenerationType.IDENTITY)
+                private Integer id;        // primary key
+
+                private String name;
+                private Integer age;
+            }
+
+
+    __ __ __ __
+
+
+    ☐ DTO (Data Transfer Object)
+
+    ~~ Think of the DTO as the plate served to the customer.
+
+        The customer gets the food on the plate,
+        not the whole kitchen.
+
+        A DTO is a class that carries data between
+        the Client and the application.
+
+        It contains only the data
+        that should be sent or received.
+
+        Example
+
+            public class EmployeeDTO
+            {
+                private String name;
+                private Integer age;
+            }
+
+        If the Entity has a field like password or salary
+        that the Client must not see,
+        we simply do not put it in the DTO.
+
+        Converting between them (usually in the Service):
+
+            DTO    → Entity   before saving
+            Entity → DTO      before sending back
+
+
+    __ __ __ __
+
+
     ☐ Why shouldn't we write the logic inside the Controller?
 
     ~~ At first, moving the code to a Service seems pointless.
@@ -171,16 +291,19 @@
 
         Instead,
 
-                Browser
-                   │
-               Mobile App
-                   │
-               Admin Panel
-                   │
-              Scheduled Job
-                   │
-                   ↓
-             Employee_Service
+            Browser ─────┐
+            Mobile App ──┼──→ Controller ──┐
+            Admin Panel ─┘   (HTTP)        │
+                                           ↓
+            Scheduled Job ───────────→ Employee_Service
+            Kafka Consumer ──────────→      ↑
+                                     (no Controller needed)
+
+        Browser, Mobile App and Admin Panel send HTTP requests,
+        so they go through a Controller.
+
+        A Scheduled Job or Kafka Consumer inside the application
+        calls the Service directly.
 
         Everyone reuses the same business logic.
 
@@ -253,8 +376,15 @@
 
         Every layer has
 
-            ✔ One responsibility.
-            ✔ One direct dependency.
+            ✔ One clear responsibility.
+
+        A layer can use more than one class below it.
+        For example, one Service can use two Repositories,
+        or call another Service.
+
+        The response travels back the same way:
+
+            Database → Repository → Service → Controller → Client
 
         This makes the application easier
         to understand, maintain, and test.

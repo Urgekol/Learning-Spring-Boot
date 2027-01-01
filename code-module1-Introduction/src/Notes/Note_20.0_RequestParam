@@ -1,5 +1,4 @@
 
-
 ~~  Note-20: What is @RequestParam?
 
     ☐ Definition:
@@ -35,12 +34,11 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -62,7 +60,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Basic_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Basic_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -101,19 +99,36 @@ code:
 
         Instead, Spring lets you pass values as query parameters.
 
-            @GetMapping("/student")
-            public String getStudent(@RequestParam Integer studentId)
+            @GetMapping("/employees")
+            public String search(@RequestParam String name)
             {
-                return "Student ID = " + studentId;
+                return "Searching for " + name;
             }
 
-        Now the same endpoint works for every student.
+        Now the same endpoint works for every name.
 
-            /student?studentId=1
-            /student?studentId=2
-            /student?studentId=3
+            /employees?name=Argha
+            /employees?name=Rahul
+            /employees?name=Amit
 
         Spring automatically extracts the value from the query parameter.
+
+    __ __ __ __
+
+
+    ☐ Optional values:
+
+        By default the value is compulsory:
+            /student                 ->  400 Bad Request
+            /student?studentId=abc   ->  400 Bad Request
+
+        @RequestParam(required = false) Integer studentId       ~~ null if not given
+        @RequestParam(defaultValue = "1") Integer studentId     ~~ 1 if not given
+
+    ☐ Difference:
+
+        @PathVariable  ->  /student/2              (value is part of the path)
+        @RequestParam  ->  /student?studentId=2    (value is after '?')
 */
 
 
@@ -125,15 +140,14 @@ code:
     server.port = 5000
     # the default port will be "8080" if we don't mention the "server.port"
 
-
 /*
-  Request: GET "/student?studentId=2"
-                   ↓
-   Spring extracts: studentId = "2"
-                   ↓
-     Automatically converts it to:
+      Request: GET "/student?studentId=2"
+                       ↓
+       Spring extracts: studentId = "2"
+                       ↓
+         Automatically converts it to:
 
-         Integer studentId = 2
-                   ↓
-         Calls: getStudent(2)
+             Integer studentId = 2
+                       ↓
+             Calls: getStudent(2)
 */

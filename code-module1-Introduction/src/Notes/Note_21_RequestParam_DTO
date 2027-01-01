@@ -1,5 +1,4 @@
 
-
 ~~  Note-21: Using @RequestParam with DTO Example
 
     ☐ Project Structure:
@@ -27,12 +26,11 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -54,7 +52,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
 
 code:
     package com.urgekol.code_module1_Introduction.DTO;
@@ -179,17 +177,17 @@ code:
 
     Simply put,
 
-            Client
-                ↕
+               Client
+                 ↕
             EmployeeDTO
 
             EmployeeDTO
-                ↕
+                 ↕
           Employee_Entity
 
           Employee_Entity
-                ↕
-            Database
+                 ↕
+              Database
 
     __ __ __ __
 
@@ -220,7 +218,7 @@ __ __ __ __
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -246,7 +244,7 @@ code:
                     LocalDate.of(2024, 3, 24),
                     true
             );
-        }   // returns a JSON file as a JSON Object
+        }   // Spring (Jackson) converts the returned object into a JSON object
     }
 
 

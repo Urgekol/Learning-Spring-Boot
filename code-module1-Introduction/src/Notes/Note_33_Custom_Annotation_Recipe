@@ -1,3 +1,4 @@
+
 ~~ Note-33: Custom Validator in Spring Boot
 
     ☐ A Custom Validator is used when the built-in
@@ -50,6 +51,15 @@
         import jakarta.validation.Payload;
 
         import java.lang.annotation.*;
+
+        For the Validator Class:
+
+        import jakarta.validation.ConstraintValidator;
+        import jakarta.validation.ConstraintValidatorContext;
+
+        Dependency in pom.xml:
+
+        spring-boot-starter-validation
 
     __ __ __ __
 
@@ -284,6 +294,8 @@
             Custom Validator
               ↓
             true / false
+              ↓
+            false  ->  400 Bad Request
 
     __ __ __ __
 
@@ -306,7 +318,7 @@
         public @interface ValidEmployeeName
         {
             String message() default
-                    "Employee name must be between 2 and 50 characters";
+                    "Employee name must be between {min} and {max} characters";
 
             int min() default 2;
 
@@ -316,6 +328,9 @@
 
             Class<? extends Payload>[] payload() default {};
         }
+
+        {min} and {max} in the message are filled in
+        automatically from the annotation values.
 
         Validator:
 

@@ -1,0 +1,490 @@
+
+~~ Note-32: Custom Annotation for Role Validation and Validator
+
+    ☐ Employee has only three data:  id, name, role
+    ☐ Only ONE validation: role must be
+        > USER or ADMIN
+
+    ☐ Project Structure:
+
+        code_module1_Introduction
+        │
+        ├── CodeModule1IntroductionApplication.java
+        ├── Controller
+        │      └── Employee_Controller.java
+        ├── DTO
+        │      └── EmployeeDTO.java
+        ├── Services
+        │      └── Employee_Service.java
+        ├── Entities
+        │      └── Employee_Entity.java
+        ├── Repository
+        │      └── Employee_Repository.java
+        ├── Validation
+        │      ├── ValidEmployeeRole.java
+        │      └── ValidEmployeeRoleValidator.java
+        └── Global_Exception
+               ├── EmployeeNotFoundException.java
+               ├── InvalidRoleException.java
+               └── GlobalExceptionHandler.java
+
+__ __ __ __
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
+
+code:
+    package com.urgekol.code_module1_Introduction;
+
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+    @SpringBootApplication
+    public class CodeModule1IntroductionApplication
+    {
+        public static void main(String[] args)
+        {
+            SpringApplication.run(CodeModule1IntroductionApplication.class, args);
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Entities/Employee_Entity.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Entities;
+
+    import jakarta.persistence.*;
+    import lombok.*;
+
+    @Entity
+    @Data                                                   // Generates Getters, Setters, toString(), equals(), and hashCode()
+    @NoArgsConstructor                                      // Generates a No-argument Constructor.
+    @AllArgsConstructor                                     // Generates a Constructor with all fields.
+    @Table(name = "employees")
+    public class Employee_Entity
+    {
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY) // Database creates the ID
+        private Integer id;                                 // Primary Key
+
+        private String name;
+        private String role;
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
+
+code:
+    package com.urgekol.code_module1_Introduction.DTO;
+
+    import com.urgekol.code_module1_Introduction.Validation.ValidEmployeeRole;
+    import lombok.*;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public class EmployeeDTO                                // Used for requests and responses
+    {
+        private Integer id;                                 // Database creates it
+        private String name;                                // No validation
+
+        @ValidEmployeeRole                                  // Only validation
+        private String role;
+    }
+
+
+__ __ __ __
+
+CUSTOM ANNOTATION AND VALIDATOR
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Validation/ValidEmployeeRole.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Validation;
+
+    import jakarta.validation.Constraint;
+    import jakarta.validation.Payload;
+
+    import java.lang.annotation.*;
+
+    @Documented                                                     // Shows in Javadoc
+    @Constraint(validatedBy = ValidEmployeeRoleValidator.class)     // Connects the validator
+    @Target(ElementType.FIELD)                                      // Can be used on fields
+    @Retention(RetentionPolicy.RUNTIME)                             // Available while the app runs
+    public @interface ValidEmployeeRole
+    {
+        String message() default "Role must be USER or ADMIN";
+
+        Class<?>[] groups() default {};                     // Compulsory
+
+        Class<? extends Payload>[] payload() default {};    // Compulsory
+    }
+
+
+USE OF THE default KEYWORD
+
+    ☐ "default" gives a value to an annotation setting, which is used
+       when we do not write that setting ourselves.
+
+        @ValidEmployeeRole                          ~~ message = "Role must be USER or ADMIN"
+        @ValidEmployeeRole(message = "Wrong role")  ~~ our own message
+
+    ☐ Without "default", we must write the setting every time.
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Validation/ValidEmployeeRoleValidator.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Validation;
+
+    import jakarta.validation.ConstraintValidator;
+    import jakarta.validation.ConstraintValidatorContext;
+
+    public class ValidEmployeeRoleValidator
+            implements ConstraintValidator<ValidEmployeeRole, String>
+    {
+        @Override
+        public boolean isValid(String value, ConstraintValidatorContext context)
+        {
+            return isAllowed(value);
+        }
+
+        // The rule is written only once, here
+        public static boolean isAllowed(String role)
+        {
+            return "USER".equals(role) || "ADMIN".equals(role);     // null gives false
+        }
+    }
+
+
+__ __ __ __
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Repository/Employee_Repository.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Repository;
+
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import org.springframework.data.jpa.repository.JpaRepository;
+    import org.springframework.stereotype.Repository;
+
+    @Repository
+    public interface Employee_Repository extends JpaRepository<Employee_Entity, Integer>
+    {                                                       // Integer ~ for primary key
+    }
+
+
+__ __ __ __
+
+EXCEPTION HANDLING
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Global_Exception/EmployeeNotFoundException.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Global_Exception;
+
+    public class EmployeeNotFoundException extends RuntimeException
+    {
+        public EmployeeNotFoundException(Integer employeeId)
+        {
+            super("Employee with ID " + employeeId + " not found");
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Global_Exception/InvalidRoleException.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Global_Exception;
+
+    public class InvalidRoleException extends RuntimeException      // Used by PATCH
+    {
+        public InvalidRoleException()
+        {
+            super("Role must be USER or ADMIN");
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Global_Exception/GlobalExceptionHandler.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Global_Exception;
+
+    import org.springframework.http.HttpStatus;
+    import org.springframework.http.ResponseEntity;
+    import org.springframework.web.bind.MethodArgumentNotValidException;
+    import org.springframework.web.bind.annotation.*;
+
+    @RestControllerAdvice                                   // Handles exceptions of all controllers
+    public class GlobalExceptionHandler
+    {
+        // 404 ~ ID not found
+        @ExceptionHandler(EmployeeNotFoundException.class)
+        public ResponseEntity<String> handleNotFound(EmployeeNotFoundException ex)
+        {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+
+        // 400 ~ Wrong role in POST or PUT
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<String> handleValidation(MethodArgumentNotValidException ex)
+        {
+            String message = ex.getBindingResult().getFieldError().getDefaultMessage();
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(message);
+        }
+
+        // 400 ~ Wrong role in PATCH
+        @ExceptionHandler(InvalidRoleException.class)
+        public ResponseEntity<String> handleInvalidRole(InvalidRoleException ex)
+        {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        }
+    }
+
+
+__ __ __ __
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Services/Employee_Service.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Services;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Entities.Employee_Entity;
+    import com.urgekol.code_module1_Introduction.Global_Exception.EmployeeNotFoundException;
+    import com.urgekol.code_module1_Introduction.Global_Exception.InvalidRoleException;
+    import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
+    import com.urgekol.code_module1_Introduction.Validation.ValidEmployeeRoleValidator;
+    import org.springframework.stereotype.Service;
+
+    import java.util.ArrayList;
+    import java.util.List;
+
+    @Service
+    public class Employee_Service
+    {
+        private final Employee_Repository employee_repository;
+
+        // Constructor Injection
+        public Employee_Service(Employee_Repository employee_repository)
+        {
+            this.employee_repository = employee_repository;
+        }
+
+        // GET employee by ID
+        public EmployeeDTO getEmployeeById(Integer id)
+        {
+            return convertToDTO(findEmployee(id));
+        }
+
+        // GET All employees
+        public List<EmployeeDTO> getEmployees()
+        {
+            List<Employee_Entity> employees = employee_repository.findAll();    // All rows from database
+
+            List<EmployeeDTO> employeeDTOs = new ArrayList<>();                // Empty list
+
+            for (Employee_Entity employee : employees)                         // One by one
+            {
+                employeeDTOs.add(convertToDTO(employee));                      // Entity → DTO, add to list
+            }
+
+            return employeeDTOs;
+        }
+
+        // POST ~ Create Employee
+        public EmployeeDTO createEmployee(EmployeeDTO inputEmployee)
+        {
+            Employee_Entity employee = new Employee_Entity();
+
+            employee.setName(inputEmployee.getName());
+            employee.setRole(inputEmployee.getRole());
+
+            return convertToDTO(employee_repository.save(employee));
+        }
+
+        // PUT ~ Replace name and role
+        public EmployeeDTO updateEmployeeId(Integer employeeId, EmployeeDTO employeeDTO)
+        {
+            Employee_Entity employee = findEmployee(employeeId);
+
+            employee.setName(employeeDTO.getName());
+            employee.setRole(employeeDTO.getRole());
+
+            return convertToDTO(employee_repository.save(employee));
+        }
+
+        // PATCH ~ Change only what is sent
+        public EmployeeDTO patchEmployee(Integer employeeId, EmployeeDTO employeeDTO)
+        {
+            Employee_Entity employee = findEmployee(employeeId);
+
+            if (employeeDTO.getName() != null)
+            {
+                employee.setName(employeeDTO.getName());
+            }
+
+            if (employeeDTO.getRole() != null)
+            {
+                if (!ValidEmployeeRoleValidator.isAllowed(employeeDTO.getRole()))
+                {
+                    throw new InvalidRoleException();
+                }
+
+                employee.setRole(employeeDTO.getRole());
+            }
+
+            return convertToDTO(employee_repository.save(employee));
+        }
+
+        // DELETE
+        public void deleteEmployee(Integer employeeId)
+        {
+            employee_repository.delete(findEmployee(employeeId));
+        }
+
+        // Finds the employee, or throws the exception
+        private Employee_Entity findEmployee(Integer id)
+        {
+            return employee_repository.findById(id)
+                    .orElseThrow(() -> new EmployeeNotFoundException(id));
+        }
+
+        // Converts Entity -> DTO
+        private EmployeeDTO convertToDTO(Employee_Entity employee)
+        {
+            return new EmployeeDTO(employee.getId(), employee.getName(), employee.getRole());
+        }
+    }
+
+
+Directory source:
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
+
+code:
+    package com.urgekol.code_module1_Introduction.Controller;
+
+    import com.urgekol.code_module1_Introduction.DTO.EmployeeDTO;
+    import com.urgekol.code_module1_Introduction.Services.Employee_Service;
+    import jakarta.validation.Valid;
+    import org.springframework.http.HttpStatus;
+    import org.springframework.http.ResponseEntity;
+    import org.springframework.web.bind.annotation.*;
+
+    import java.util.List;
+
+    @RestController
+    @RequestMapping("/employees")
+    public class Employee_Controller
+    {
+        private final Employee_Service employee_service;
+
+        // Constructor Injection
+        public Employee_Controller(Employee_Service employee_service)
+        {
+            this.employee_service = employee_service;
+        }
+
+        @GetMapping("/{employeeId}")
+        public EmployeeDTO getEmployeeById(@PathVariable Integer employeeId)
+        {
+            return employee_service.getEmployeeById(employeeId);
+        }
+
+        @GetMapping
+        public List<EmployeeDTO> getEmployees()
+        {
+            return employee_service.getEmployees();
+        }
+
+        @PostMapping
+        public ResponseEntity<EmployeeDTO> createEmployee(@Valid @RequestBody EmployeeDTO inputEmployee)
+        {
+            EmployeeDTO employee = employee_service.createEmployee(inputEmployee);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(employee);    // 201
+        }
+
+        @PutMapping("/{employeeId}")
+        public EmployeeDTO updateEmployeeId(@PathVariable Integer employeeId,
+                                            @Valid @RequestBody EmployeeDTO employeeDTO)
+        {
+            return employee_service.updateEmployeeId(employeeId, employeeDTO);
+        }
+
+        @PatchMapping("/{employeeId}")
+        public EmployeeDTO patchEmployee(@PathVariable Integer employeeId,
+                                         @RequestBody EmployeeDTO employeeDTO)  // No @Valid: role may not be sent
+        {
+            return employee_service.patchEmployee(employeeId, employeeDTO);
+        }
+
+        @DeleteMapping("/{employeeId}")
+        public ResponseEntity<String> deleteEmployeeId(@PathVariable Integer employeeId)
+        {
+            employee_service.deleteEmployee(employeeId);
+
+            return ResponseEntity.ok("Employee Deleted Successfully");
+        }
+    }
+
+
+Directory source:
+/src/main/resources/application.properties
+
+code:
+    spring.application.name=code-module1-Introduction
+    server.port=5000
+
+
+__ __ __ __
+
+WORKING: VALIDATION, VALIDATOR, EXCEPTION AND GLOBAL EXCEPTION HANDLER
+
+    1. POST / PUT with role "MANAGER"
+
+        @Valid -> @ValidEmployeeRole -> isValid() returns false
+          -> Spring throws MethodArgumentNotValidException
+          -> GlobalExceptionHandler -> 400 "Role must be USER or ADMIN"
+
+    2. PATCH with role "MANAGER"
+
+        Service -> isAllowed() returns false
+          -> we throw InvalidRoleException
+          -> GlobalExceptionHandler -> 400 "Role must be USER or ADMIN"
+
+    3. ID not found
+
+        Service -> throws EmployeeNotFoundException
+          -> GlobalExceptionHandler -> 404
+
+
+    TRY IT:
+
+        POST /employees   { "name": "Argha", "role": "ADMIN" }     ~~ 201
+        POST /employees   { "name": "Argha", "role": "admin" }     ~~ 400 (capital letters only)
+        POST /employees   { "name": "Argha" }                      ~~ 400 (role missing)
+
+
+/*
+    Must use the dependency:
+
+    spring-boot-starter-web          ~~ For REST APIs  (Spring Boot 4: spring-boot-starter-webmvc)
+    spring-boot-starter-data-jpa     ~~ For JpaRepository and @Entity
+    spring-boot-starter-validation   ~~ For @Valid and our custom annotation
+    h2                               ~~ Database for learning and testing
+    lombok                           ~~ Generates constructors, getters and setters
+*/

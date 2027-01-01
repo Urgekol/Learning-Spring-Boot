@@ -1,5 +1,4 @@
 
-
 ~~  Note-16: Difference Between @RequestMapping and @GetMapping
 
         @RequestMapping and @GetMapping are related annotations, but they are not the same.
@@ -24,12 +23,14 @@
             │                      └── HomeController.java
             │
             └── resources
-                └── application.properties
+                ├── application.properties
+                └── templates
+                       └── index.html
 
     __ __ __ __
 
 
-    ☐ 1. `@RequestMapping("/")`
+    ☐ 1. @RequestMapping("/")
 
         @Controller
         public class HomeController
@@ -47,13 +48,11 @@
 
         Supported methods include:
 
-            * GET
-            * POST
-            * PUT
+            * GET               * PATCH
+            * POST              * OPTIONS
+            * PUT               * HEAD
             * DELETE
-            * PATCH
-            * OPTIONS
-            * HEAD
+
 
         Therefore, all of the following requests will invoke the same method:
 
@@ -70,14 +69,16 @@
     ☐ 2. @GetMapping("/getMessage")
 
         @GetMapping("/getMessage")
-        public String home()
+        public String getMessage()
         {
             return "index";
         }
 
         Explanation
-        • @GetMapping maps only HTTP GET requests.
-        • If any other HTTP method is used, Spring returns:
+        • @GetMapping is for HTTP GET requests.
+        • Spring also answers HEAD (same as GET, but without the body) and OPTIONS
+          (tells which methods are allowed) automatically.
+        • For methods like POST, PUT, DELETE or PATCH, Spring returns:
 
         405 Method Not Allowed
 
@@ -97,25 +98,25 @@
 
     ~~  Spring also provides shortcut annotations for other HTTP methods.
 
-        AnnotationEquivalent @RequestMapping:
+        Annotation                 Equivalent @RequestMapping
 
-        • @GetMapping	        @RequestMapping(method = RequestMethod.GET)
-        • @PostMapping	        @RequestMapping(method = RequestMethod.POST)
-        • @PutMapping	        @RequestMapping(method = RequestMethod.PUT)
-        • @DeleteMapping	    @RequestMapping(method = RequestMethod.DELETE)
-        • @PatchMapping	        @RequestMapping(method = RequestMethod.PATCH)
+        • @GetMapping           @RequestMapping(method = RequestMethod.GET)
+        • @PostMapping          @RequestMapping(method = RequestMethod.POST)
+        • @PutMapping           @RequestMapping(method = RequestMethod.PUT)
+        • @DeleteMapping        @RequestMapping(method = RequestMethod.DELETE)
+        • @PatchMapping         @RequestMapping(method = RequestMethod.PATCH)
 
         These annotations improve readability and clearly indicate which HTTP method a controller handles.
 
-__ __ __ __
+    __ __ __ __
 
-# Complete Comparison
+    # Complete Comparison
 
-    | Annotation                         | HTTP Methods                               | URL           |
-    | ---------------------------------- | ------------------------------------------ | ------------- |
-    | `@RequestMapping("/")`             | All methods (GET, POST, PUT, DELETE, etc.) | `/`           |
-    | `@GetMapping("/getMessage")`       | GET only                                   | `/getMessage` |
-    | `@GetMapping(path="/getMessage")`  | GET only                                   | `/getMessage` |
-    | `@GetMapping(value="/getMessage")` | GET only                                   | `/getMessage` |
+        | Annotation                         | HTTP Methods                               | URL           |
+        | ---------------------------------- | ------------------------------------------ | ------------- |
+        | `@RequestMapping("/")`             | All methods (GET, POST, PUT, DELETE, etc.) | `/`           |
+        | `@GetMapping("/getMessage")`       | GET (and HEAD)                             | `/getMessage` |
+        | `@GetMapping(path="/getMessage")`  | GET (and HEAD)                             | `/getMessage` |
+        | `@GetMapping(value="/getMessage")` | GET (and HEAD)                             | `/getMessage` |
 
-__ __ __ __
+    __ __ __ __

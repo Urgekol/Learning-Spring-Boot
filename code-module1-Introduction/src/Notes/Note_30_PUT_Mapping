@@ -1,5 +1,4 @@
 
-
 ~~ Note-30: PUT and DELETE Mapping with Entity, DTO, Service, and Repository
 
     ☐ Project Structure:
@@ -39,7 +38,7 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -65,7 +64,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Entities/Employee_Entity
+/src/main/java/com/urgekol/code_module1_Introduction/Entities/Employee_Entity.java
 
 code:
     package com.urgekol.code_module1_Introduction.Entities;
@@ -95,7 +94,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/DTO/EmployeeDTO
+/src/main/java/com/urgekol/code_module1_Introduction/DTO/EmployeeDTO.java
 
 code:
     package com.urgekol.code_module1_Introduction.DTO;
@@ -116,6 +115,9 @@ code:
 
 /*
     Must use the dependency:
+
+    spring-boot-starter-web          ~~ For REST APIs  (Spring Boot 4: spring-boot-starter-webmvc)
+    spring-boot-starter-data-jpa     ~~ For JpaRepository and @Entity
 
     <dependency>
         <groupId>com.h2database</groupId>
@@ -140,7 +142,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Repository/Employee_Repository
+/src/main/java/com/urgekol/code_module1_Introduction/Repository/Employee_Repository.java
 
 code:
     package com.urgekol.code_module1_Introduction.Repository;
@@ -157,7 +159,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Services/Employee_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Services/Employee_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Services;
@@ -216,26 +218,19 @@ code:
             return convertToDTO(savedEmployee);
         }
 
-        // PUT employee with specific ID    -->     {Replace/Update Employee and IF not PRESENT, create employee}
+        // PUT employee with specific ID    -->     {Replace/Update Employee and IF not PRESENT then 404}
         public EmployeeDTO updateEmployeeId(Integer employeeId, EmployeeDTO employeeDTO)
         {
             Employee_Entity employee = employee_repository.findById(employeeId).orElse(null);
 
             if (employee == null)
             {
-                // Employee does not exist --> create a new one
-                employee = convertToEntity(employeeDTO);
+                return null;                        // ID not found
+            }
 
-                // Use the ID provided in the URL
-                employee.setId(employeeId);
-            }
-            else
-            {
-                // Employee exists → update it
-                employee.setName(employeeDTO.getName());
-                employee.setEmail(employeeDTO.getEmail());
-                employee.setAge(employeeDTO.getAge());
-            }
+            employee.setName(employeeDTO.getName());
+            employee.setEmail(employeeDTO.getEmail());
+            employee.setAge(employeeDTO.getAge());
 
             Employee_Entity savedEmployee = employee_repository.save(employee);
 
@@ -318,7 +313,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Employee_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Employee_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -380,18 +375,24 @@ code:
 
         // PUT /employees/{employeeId}
         @PutMapping("/{employeeId}")
-        public EmployeeDTO updateEmployeeId(@PathVariable Integer employeeId, @RequestBody EmployeeDTO employeeDTO)
+        public ResponseEntity<?> updateEmployeeId(@PathVariable Integer employeeId,
+                                                  @RequestBody EmployeeDTO employeeDTO)
         {
-            return employee_service.updateEmployeeId(
-                    employeeId,
-                    employeeDTO
-            );
+            EmployeeDTO employee = employee_service.updateEmployeeId(employeeId, employeeDTO);
+
+            if (employee == null)
+            {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                        .body("Employee Not Found");
+            }
+
+            return ResponseEntity.ok(employee);
         }
 
         // PATCH /employees/{employeeId}
         @PatchMapping("/{employeeId}")
         public ResponseEntity<?> patchEmployee(@PathVariable Integer employeeId,
-                                         @RequestBody EmployeeDTO employeeDTO)
+                                               @RequestBody EmployeeDTO employeeDTO)
         {
             EmployeeDTO employee = employee_service.patchEmployee(employeeId, employeeDTO);
 
@@ -447,6 +448,7 @@ code:
         "age": 24
     }
 
+    __ __ __ __
 
     Another Request ~~
 
@@ -467,18 +469,19 @@ code:
         "age": 20
     }
 
+    __ __ __ __
 
     Flow:
 
     JSON Request
          ↓
-    EmployeeDTO
+     EmployeeDTO
          ↓
     DTO → Entity
          ↓
-    Repository
+     Repository
          ↓
-    Database
+      Database
          ↓
     Entity → DTO
          ↓
@@ -510,6 +513,7 @@ code:
         }
     ]
 
+    __ __ __ __
 
     Flow:
 
@@ -634,16 +638,13 @@ code:
     }
 
 
-    Your current Service creates a new employee and assigns
-    the ID from the URL.
+    Response:       -->     Employee Not Found
 
-    Result:
+    HTTP Status:    -->     404 NOT FOUND
 
-    {
-        "name": "Rahul",
-        "email": "rahul@gmail.com",
-        "age": 26
-    }
+    Why not create it?
+    The database generates the ID (@GeneratedValue), so saving a new employee
+    with an ID taken from the URL fails. Use POST to create.
 
 
     Flow:
@@ -658,23 +659,24 @@ code:
              ↓
         Find Employee
              ↓
-        Existing?
+         Existing?
            /   \
          YES    NO
           ↓      ↓
-        Update   Create
-          \      /
-           ↓    ↓
-          Repository.save()
-             ↓
-          Database
-             ↓
-          Entity → DTO
-             ↓
-          JSON Response
+        Update   404 NOT FOUND
+          ↓
+        Repository.save()
+          ↓
+        Database
+          ↓
+        Entity → DTO
+          ↓
+        JSON Response
 
       __ __ __ __
 
+
+    (Each PATCH example below starts from the original data of employee 1.)
 
     PATCH http://localhost:5000/employees/1     -->     {Body → raw → JSON}
 

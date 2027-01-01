@@ -1,5 +1,4 @@
 
-
 ~~  Note-4: Use of @Qualifier("...") and @Component("...")
 
     ☐ Project Structure:
@@ -24,13 +23,24 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  @Component("email")    ~~ Helps to create a bean and gives it the name "email".
+        ‣  @Qualifier("email")    ~~ Says "use the bean whose name is email".
+
+    ~~  Both names must be the same, including small and capital letters.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
     import org.springframework.beans.factory.annotation.Autowired;
+    import org.springframework.beans.factory.annotation.Qualifier;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -40,7 +50,7 @@ code:
     {
         @Autowired
         @Qualifier("email")
-        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
+        NotificationService notificationService;       // Spring creates: NotificationService notificationService = new Email_Notification_Service();
         // Dependency Injection
 
         public static void main(String[] args)
@@ -51,21 +61,18 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending....Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
 
     import com.urgekol.code_module1_Introduction.NotificationService;
-    import org.springframework.context.annotation.Primary;
     import org.springframework.stereotype.Component;
 
     @Component("email")
@@ -80,9 +87,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -102,7 +107,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  -->   Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -112,13 +117,12 @@ code:
         public void send(String message);
     }
 
-
 /*
     Spring finds:
 
         Email_Notification_Service   →    bean name: "email"
 
-         SMS_Notification_Service    →    bean name: "sms"
+        SMS_Notification_Service     →    bean name: "sms"
 
                     ↓
 
@@ -126,5 +130,5 @@ code:
 
                     ↓
 
-    Spring injects EmailNotificationService.
+    Spring injects Email_Notification_Service.
 */

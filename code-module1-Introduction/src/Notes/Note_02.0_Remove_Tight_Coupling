@@ -1,5 +1,4 @@
 
-
 ~~  Note-2: Removal of Tight Coupling using Dependency Injection
 
     ☐ Project Structure:
@@ -23,8 +22,25 @@
 
     __ __ __ __
 
+
+    ☐ Basic Words:
+
+        ‣  Tight Coupling        ~~ One class creates and depends on one fixed class.
+                                 Like: Email_Notification_Service obj = new Email_Notification_Service();
+                                 To use SMS, we must change this code.
+
+        ‣  Loose Coupling        ~~ One class depends on the interface only.
+                                 Spring decides which object to give.
+
+        ‣  Interface             ~~ Tells WHAT to do (send), not HOW to do it.
+
+        ‣  Dependency Injection  ~~ Spring creates the object and gives it where we need it.
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -38,7 +54,7 @@ code:
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
         @Autowired
-        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
+        NotificationService notificationService;       // Spring creates: NotificationService notificationService = new Email_Notification_Service();
         // Dependency Injection
 
         public static void main(String[] args)
@@ -49,15 +65,13 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending....Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -77,9 +91,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -99,7 +111,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -110,5 +122,12 @@ code:
     }
 
     /*
-        There can be only one @Component to get @Autowire in the main class
+        Here only one class has @Component, so Spring knows which one to @Autowire.
+        To use SMS: move @Component from Email to SMS. The main class does not change.
+
+        If BOTH have @Component, Spring gets confused and the application does not start.
+        Then we can tell Spring which one to use:
+
+            @Primary                                    ~~ put on one class: use this by default
+            @Qualifier("SMS_Notification_Service")      ~~ put below @Autowired: use this one
     */

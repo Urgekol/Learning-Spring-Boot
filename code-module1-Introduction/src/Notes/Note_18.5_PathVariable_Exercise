@@ -1,5 +1,4 @@
 
-
 ~~  Note-18: Using @PathVariable to Calculate the Square of a Number
 
     ☐ Project Structure:
@@ -24,12 +23,11 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.boot.CommandLineRunner;
     import org.springframework.boot.SpringApplication;
     import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -51,7 +49,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Controller/Basic_Controller
+/src/main/java/com/urgekol/code_module1_Introduction/Controller/Basic_Controller.java
 
 code:
     package com.urgekol.code_module1_Introduction.Controller;
@@ -78,3 +76,10 @@ code:
     spring.application.name=code-module1-Introduction
     server.port = 5000
     # the default port will be "8080" if we don't mention the "server.port"
+
+/*
+    | Note:
+        /square/abc    ->  400 Bad Request
+        /square/50000  ->  wrong answer, because 50000 * 50000 is too big for int.
+                           To fix: return type long, and  return (long) n * n;
+*/

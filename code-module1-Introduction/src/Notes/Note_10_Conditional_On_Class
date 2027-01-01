@@ -1,5 +1,4 @@
 
-
 ~~  Note-10: Purpose of @ConditionalOnClass(.....)
                           and
                         @ConditionalOnMissingClass(.....)
@@ -28,8 +27,25 @@
     __ __ __ __
 
 
+    ☐ Basic Words:
+
+        ‣  @ConditionalOnClass         ~~ Create this bean only if the class is present in the project.
+        ‣  @ConditionalOnMissingClass  ~~ Create this bean only if the class is NOT present.
+
+    ☐ Difference from Note-9:
+
+        ‣  @ConditionalOnBean     ~~ checks for a BEAN (object created by Spring).
+        ‣  @ConditionalOnClass    ~~ checks only for the CLASS. No bean or @Component needed.
+
+    | Testing:
+        EmailServer.java present  ->  Email sending....
+        EmailServer.java deleted  ->  SMS sending....     (rebuild: mvn clean, then run)
+
+    __ __ __ __
+
+
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -53,26 +69,23 @@ code:
     	@Override
     	public void run(String... args)
     	{
-    		notificationService.send("Hello World");
+    		notificationService.send("Hello World");    // Output: Email sending.... Hello World
     	}
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
 
-    import com.urgekol.code_module1_Introduction.EmailServer;
     import com.urgekol.code_module1_Introduction.NotificationService;
-    import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+    import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
     import org.springframework.stereotype.Component;
 
     @Component
-    @ConditionalOnClass(EmailServer.class)
+    @ConditionalOnClass(name = "com.urgekol.code_module1_Introduction.EmailServer")
     public class Email_Notification_Service implements NotificationService
     {
         @Override
@@ -84,16 +97,13 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
 
-    import com.urgekol.code_module1_Introduction.EmailServer;
     import com.urgekol.code_module1_Introduction.NotificationService;
-    import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+    import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
     import org.springframework.stereotype.Component;
 
     @Component
@@ -109,7 +119,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -121,14 +131,12 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/EmailServer
+/src/main/java/com/urgekol/code_module1_Introduction/EmailServer.java
 
 code:
     package com.urgekol.code_module1_Introduction;
 
-    import org.springframework.stereotype.Component;
-
-    public class EmailServer
+    public class EmailServer                    // No @Component needed: only the class must be present
     {
 
     }
@@ -141,4 +149,3 @@ code:
     spring.application.name=code-module1-Introduction
     server.port = 5000
     # the default port will be "8080" if we don't mention the "server.port"
-

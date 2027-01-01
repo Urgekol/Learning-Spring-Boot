@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public class Employee_Entity
 {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)     // or GenerationType.IDENTITY / SEQUENCE
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Database creates the ID
     private Integer id;                                 // Primary Key
 
     private String name;

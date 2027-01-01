@@ -1,5 +1,4 @@
 
-
 ~~  Note-6: Creating Beans Conditionally Using @ConditionalOnProperty
 
     ☐ Project Structure:
@@ -26,7 +25,7 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -40,7 +39,7 @@ code:
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
         @Autowired
-        NotificationService notificationService;                // Spring creates: NotificationService notificationService = new NotificationService();
+        NotificationService notificationService;                // Spring creates: NotificationService notificationService = new EmailNotificationService();
         // Dependency Injection
 
         public static void main(String[] args)
@@ -51,15 +50,13 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending.... Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/EmailNotificationService.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -70,9 +67,9 @@ code:
 
     @Component
     @ConditionalOnProperty(
-            name = "payment.gateway",
-            havingValue = "email"
-    )
+                            name = "notification.type",
+                            havingValue = "email"
+                          )
     public class EmailNotificationService implements NotificationService
     {
         @Override
@@ -84,9 +81,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMSNotificationService.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -97,9 +92,9 @@ code:
 
     @Component
     @ConditionalOnProperty(
-            name = "payment.gateway",
-            havingValue = "sms"
-    )
+                            name = "notification.type",
+                            havingValue = "sms"
+                          )
     public class SMSNotificationService implements NotificationService
     {
         @Override
@@ -111,7 +106,7 @@ code:
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -130,13 +125,13 @@ code:
     server.port=5000
 
     # Select the notification service
-    payment.gateway=email
+    notification.type=email
 
 
 /*
         application.properties
                   ↓
-        payment.gateway=email
+        notification.type=email
                   ↓
         @ConditionalOnProperty
                   ↓
@@ -145,4 +140,10 @@ code:
           NotificationService
                   ↓
     CodeModule1IntroductionApplication
+*/
+
+/*
+    | Note:
+        Here there is no matchIfMissing. So if the line is removed, or the value is
+        not "email" or "sms", no bean is created and the application does not start.
 */

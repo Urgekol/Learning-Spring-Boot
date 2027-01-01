@@ -7,6 +7,7 @@ import com.urgekol.code_module1_Introduction.Repository.Employee_Repository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -23,18 +24,26 @@ public class Employee_Service
     // GET employee by ID
     public EmployeeDTO getEmployeeById(Integer id)
     {
-        Employee_Entity employee =
-                employee_repository.findById(id).orElseThrow(() -> new EmployeeNotFoundException(id));
+        Employee_Entity employee = findEmployee(id);
 
         return convertToDTO(employee);
     }
 
     // GET All employees
-    public List<Employee_Entity> getEmployees()
+    public List<EmployeeDTO> getEmployees()
     {
-        List<Employee_Entity> employees = employee_repository.findAll();
+        List<Employee_Entity> employees = employee_repository.findAll();    // All rows from database
 
-        return employees;
+        List<EmployeeDTO> employeeDTOs = new ArrayList<>();                // Empty list
+
+        for (Employee_Entity employee : employees)                         // One by one
+        {
+            EmployeeDTO employeeDTO = convertToDTO(employee);              // Entity → DTO
+
+            employeeDTOs.add(employeeDTO);                                 // Add to the list
+        }
+
+        return employeeDTOs;
     }
 
     // POST Employee    -->     {Create Employee}
@@ -49,42 +58,22 @@ public class Employee_Service
         return convertToDTO(savedEmployee);
     }
 
-    // PUT employee with specific ID    -->     {Replace/Update Employee and IF not PRESENT, create employee}
+    // PUT employee with specific ID    -->     {Replace/Update Employee, IF not PRESENT then 404}
     public EmployeeDTO updateEmployeeId(Integer employeeId, EmployeeDTO employeeDTO)
     {
-        Employee_Entity employee = employee_repository.findById(employeeId).orElse(null);
+        Employee_Entity employee = findEmployee(employeeId);
 
-        if (employee == null)
-        {
-            // Employee does not exist --> create a new one
-            employee = convertToEntity(employeeDTO);
+        employee.setName(employeeDTO.getName());
+        employee.setEmail(employeeDTO.getEmail());
+        employee.setAge(employeeDTO.getAge());
 
-            // Use the ID provided in the URL
-            employee.setId(employeeId);
-        }
-        else
-        {
-            // Employee exists → update it
-            employee.setName(employeeDTO.getName());
-            employee.setEmail(employeeDTO.getEmail());
-            employee.setAge(employeeDTO.getAge());
-        }
-
-        Employee_Entity savedEmployee = employee_repository.save(employee);
-
-        // Entity → DTO
-        return convertToDTO(savedEmployee);
+        return convertToDTO(employee_repository.save(employee));
     }
 
     // PATCH employee with specific ID
     public EmployeeDTO patchEmployee(Integer employeeId, EmployeeDTO employeeDTO)
     {
-        Employee_Entity employee = employee_repository.findById(employeeId).orElse(null);
-
-        if (employee == null)
-        {
-            return null;
-        }
+        Employee_Entity employee = findEmployee(employeeId);
 
         if (employeeDTO.getName() != null)
         {
@@ -108,25 +97,27 @@ public class Employee_Service
     }
 
     // DELETE employee with specific ID
-    public boolean deleteEmployee(Integer employeeId)
+    public void deleteEmployee(Integer employeeId)
     {
-        Employee_Entity employee = employee_repository.findById(employeeId).orElse(null);
-        if (employee == null)
-        {
-            return false;
-        }
+        Employee_Entity employee = findEmployee(employeeId);
 
         employee_repository.delete(employee);
-
-        return true;
     }
 
     // Helper Methods
+
+    // Finds the employee, or throws the exception
+    private Employee_Entity findEmployee(Integer id)
+    {
+        return employee_repository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
+    }
 
     // Converts Entity -> DTO
     private EmployeeDTO convertToDTO(Employee_Entity employee)
     {
         return new EmployeeDTO(
+                employee.getId(),
                 employee.getName(),
                 employee.getEmail(),
                 employee.getAge()

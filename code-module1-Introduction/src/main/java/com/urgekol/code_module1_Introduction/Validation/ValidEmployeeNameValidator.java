@@ -3,15 +3,15 @@ package com.urgekol.code_module1_Introduction.Validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class ValidCustomerNameValidator
-        implements ConstraintValidator<ValidCustomerName, String>
+public class ValidEmployeeNameValidator
+        implements ConstraintValidator<ValidEmployeeName, String>
 {
 
     private int min;
     private int max;
 
     @Override
-    public void initialize(ValidCustomerName annotation)
+    public void initialize(ValidEmployeeName annotation)    // Reads min and max
     {
         min = annotation.min();
         max = annotation.max();
@@ -23,15 +23,10 @@ public class ValidCustomerNameValidator
 
         if (value == null)
         {
-            return false;
+            return true;                                // @NotBlank checks this
         }
 
-        if (value.isBlank())
-        {
-            return false;
-        }
-
-        int length = value.trim().length();
+        int length = value.trim().length();             // Blank name gives 0
 
         return length >= min && length <= max;
     }

@@ -1,5 +1,4 @@
 
-
 ~~  Note-6: Using application.properties to create desired Bean using "feature.enabled"
 
     ☐ Project Structure:
@@ -26,7 +25,7 @@
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/CodeModule1IntroductionApplication
+/src/main/java/com/urgekol/code_module1_Introduction/CodeModule1IntroductionApplication.java
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -40,7 +39,7 @@ code:
     public class CodeModule1IntroductionApplication implements CommandLineRunner
     {
         @Autowired
-        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new NotificationService();
+        NotificationService notificationService;		// Spring creates: NotificationService notificationService = new Email_Notification_Service();
         // Dependency Injection
 
         public static void main(String[] args)
@@ -51,15 +50,13 @@ code:
         @Override
         public void run(String... args)
         {
-            notificationService.send("Hello World");
+            notificationService.send("Hello World");    // Output: Email sending.... Hello World
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/Email_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/Email_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -70,27 +67,23 @@ code:
 
     @Component
     @ConditionalOnProperty(
-            name = "feature.enabled",
-            havingValue = "true",
-            matchIfMissing = true           // matchIfMissing = true makes the bean the default if the specified property is missing.
-    )
-    public class Email_Notification_Service
-            implements NotificationService
+                            name = "feature.enabled",
+                            havingValue = "true",
+                            matchIfMissing = true           // matchIfMissing = true makes the bean the default if the specified property is missing.
+                          )
+
+    public class Email_Notification_Service implements NotificationService
     {
         @Override
         public void send(String message)
         {
-            System.out.println(
-                    "Email sending.... " + message
-            );
+            System.out.println("Email sending.... " + message);
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/Implement
-
-/SMS_Notification_Service
+/src/main/java/com/urgekol/code_module1_Introduction/Implement/SMS_Notification_Service.java
 
 code:
     package com.urgekol.code_module1_Introduction.Implement;
@@ -101,24 +94,21 @@ code:
 
     @Component
     @ConditionalOnProperty(
-            name = "feature.enabled",
-            havingValue = "false"
-    )
-    public class SMS_Notification_Service
-            implements NotificationService
+                            name = "feature.enabled",
+                            havingValue = "false"
+                          )
+    public class SMS_Notification_Service implements NotificationService
     {
         @Override
         public void send(String message)
         {
-            System.out.println(
-                    "SMS sending.... " + message
-            );
+            System.out.println("SMS sending.... " + message);
         }
     }
 
 
 Directory source:
-/src/main/java/com.urgekol.code_module1_Introduction/NotificationService  --> Interface
+/src/main/java/com/urgekol/code_module1_Introduction/NotificationService.java  --> Interface
 
 code:
     package com.urgekol.code_module1_Introduction;
@@ -137,5 +127,17 @@ code:
     server.port = 5000
     # the default port will be "8080" if we don't mention the "server.port"
 
-    feature.enabled=true            ~ if "true",  creates the "Email_Notification_Service" bean
-                                    ~ if "false", creates the "SMS_Notification_Service" bean
+    # if "true",
+        creates the "Email_Notification_Service" bean
+
+    # if "false",
+        creates the "SMS_Notification_Service" bean
+
+    feature.enabled=true
+
+
+/*
+    | Note:
+        In application.properties, a comment must be on its own line and start with #.
+        If we write it after the value, it becomes part of the value.
+*/
